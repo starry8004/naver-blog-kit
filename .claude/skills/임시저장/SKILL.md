@@ -135,33 +135,52 @@ for (const s of seq) {
 
 ## 4. 이미지를 넣는다
 
-파일 붙여넣기는 `keyboard.paste` 로 안 됩니다. `DataTransfer` 에 `File` 을 담아 입력버퍼로 쏩니다.
+> 🚨 **2026-12-06에 뒤집혔습니다.** 예전 문서에는 「사진 버튼은 조종 불가」라고 적혀 있었는데,
+> **됩니다.** 파일 선택창을 가로채면 됩니다. 반대로 합성 붙여넣기는 **막혔습니다.**
+
+### ⭐ 되는 길 — 사진 버튼 + 파일 선택창 가로채기
 
 ```js
-const b64 = (await fs.readFile(file)).toString("base64");
-await page.evaluate(({ b64, name }) => {
-  const bin = atob(b64); const u8 = new Uint8Array(bin.length);
-  for (let k = 0; k < bin.length; k++) u8[k] = bin.charCodeAt(k);
-  const dt = new DataTransfer();
-  dt.items.add(new File([u8], name, { type: "image/jpeg" }));
-  const buf = [...document.querySelectorAll("iframe")].find(f => f.id.startsWith("input_buffer"));
-  buf.contentDocument.body.dispatchEvent(
-    new ClipboardEvent("paste", { clipboardData: dt, bubbles: true, cancelable: true }));
-}, { b64, name });
-await page.waitForTimeout(5200);   // 업로드 대기. 덜 주면 다음 장과 순서가 꼬인다
+// 1) 커서를 본문 끝에 둔다 (클릭하면 문단이 40개라 못 고른다)
+await page.evaluate(() => {
+  const ps = document.querySelectorAll(".se-component.se-text .se-text-paragraph");
+  const last = ps[ps.length - 1];
+  last.scrollIntoView({ block: "center" });
+  const r = document.createRange(); r.selectNodeContents(last); r.collapse(false);
+  const s = getSelection(); s.removeAllRanges(); s.addRange(r);
+});
+await page.keyboard.press("End");
+
+// 2) 선택창을 먼저 걸어두고 사진 버튼을 누른다 (순서 반대면 놓친다)
+const 선택창 = page.waitForFileChooser({ timeout: 15000 });
+await page.click("button.se-image-toolbar-button");
+await (await 선택창).setFiles("/절대/경로/01_썸네일.jpg");
+
+await new Promise(r => setTimeout(r, 5500));   // 업로드 대기
 ```
 
 | 지킬 것 | 왜 |
 |---|---|
-| **PNG 를 JPG 로 바꾼다** (품질 88, 85~110KB) | PNG 는 요청 크기 한계에 걸린다 |
-| 장당 **5초 이상** 기다린다 | 업로드가 끝나기 전에 다음 장을 넣으면 순서가 밀린다 |
-| 넣을 때마다 **누적 장수를 센다** | 빠진 장을 바로 안다 |
+| `waitForFileChooser()` 를 **클릭보다 먼저** 건다 | 나중에 걸면 창이 이미 떠서 못 잡는다 |
+| 경로는 **절대경로** | 상대경로는 거절된다 |
+| **PNG 를 JPG 로** 바꾼다 | `jpg변환.mjs` 가 합니다 |
+| 장당 **5.5초** 기다린다 | 덜 주면 다음 장과 순서가 꼬인다 |
+| 넣을 때마다 **누적 장수**를 센다 | 빠진 장을 바로 안다 |
 
 ```js
-await page.evaluate(() => document.querySelectorAll(".se-container img").length)
+await page.evaluate(() => document.querySelectorAll(".se-content img").length)
 ```
 
-⛔ 네이버 사진 버튼은 **OS 파일 창**을 띄웁니다. `input[type=file]` 이 없어서 그 길은 막혀 있습니다.
+### ⛔ 안 되는 길 — 합성 붙여넣기
+
+```js
+// 이렇게 하면 0장 들어갑니다. 네이버가 합성 이벤트를 거릅니다.
+dt.items.add(new File([u8], name, { type: "image/jpeg" }));
+el.dispatchEvent(new ClipboardEvent("paste", { clipboardData: dt, ... }));
+```
+
+🚨 2026-12-06에 **8장을 넣어 0장이 들어갔습니다.** 오류도 안 납니다. 조용히 무시됩니다.
+그래서 **넣을 때마다 장수를 세야** 합니다.
 
 ---
 
@@ -204,7 +223,7 @@ ego lite 에서는 **둘 다 됩니다.** 안 되는 건 JavaScript `Range` 선�
 저장하기 전에 에디터 안을 직접 셉니다. 원고가 맞는 것과 **에디터에 들어간 것이 맞는 것은 다른 문제**입니다.
 
 ```js
-const root = document.querySelector(".se-container, .se-canvas");
+const root = document.querySelector(".se-content, .se-container");
 // 글자 크기
 [...root.querySelectorAll("span[class*=se-fs]")]   // se-fs19 본문 / se-fs24 소제목 / se-fs32 제목
 // 글자 색
