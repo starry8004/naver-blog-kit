@@ -58,9 +58,12 @@ CLAUDE.템플릿.md     내 블로그 설정이 들어갈 자리
 
 ## 남에게 줄 때
 
-```bash
-node scripts/배포점검.mjs --사본 ../키트-배포본
-```
+🚨 **폴더를 그냥 압축하지 마세요.** `.env`(열쇠) · `CLAUDE.md`(내 아이디) ·
+`posts/`(내 글)가 다 같이 갑니다.
 
-내 키·내 글·내 블로그 아이디를 빼고 사본을 뜹니다.
-**폴더를 그냥 압축하면 그게 다 같이 갑니다.**
+**설치 한 줄**을 알려주세요. 받는 사람이 깨끗한 새 키트를 받습니다.
+
+```
+🍎 curl -fsSL https://raw.githubusercontent.com/starry8004/naver-blog-kit/main/install.sh | bash
+🪟 irm https://raw.githubusercontent.com/starry8004/naver-blog-kit/main/install.ps1 | iex
+```
