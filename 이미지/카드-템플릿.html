@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>카드</title>
+<style>
+/* 테마-시작  ↓↓↓ 이 사이는 scripts/테마선택.mjs 가 갈아끼웁니다 ↓↓↓ */
+/* 테마이름: 기본 */
+:root{
+  --바탕:   #FFFFFF;   /* 카드 배경 */
+  --글자:   #111111;   /* 본문 글자 */
+  --강조:   #D93025;   /* 숫자·핵심어 */
+  --연한:   #F4F5F7;   /* 박스 배경 */
+  --흐린:   #8A8F98;   /* 번호·출처 */
+
+  --모서리:  18px;      /* 박스 둥글기. 0 이면 각지게 */
+  --밑줄폭:  96px;      /* 제목 밑 선 길이 */
+  --밑줄굵기: 8px;
+  --글꼴:   -apple-system,'Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif;
+}
+body.반전{ --바탕:#111111; --글자:#FFFFFF; --연한:#262626; --흐린:#9AA0A6; }
+/* 테마-끝 */
+
+/* 크기는 바꾸지 마세요. 네이버 본문에서 제일 선명한 비율입니다. */
+*{margin:0;padding:0;box-sizing:border-box}
+body{
+  width:936px; height:1170px; padding:74px 64px;
+  background:var(--바탕); color:var(--글자);
+  font-family:var(--글꼴);
+  display:flex; flex-direction:column;
+  -webkit-font-smoothing:antialiased;
+}
+
+/* 반전 카드는 <body class="반전"> 으로 씁니다. 글 한 편에 한 장 넣습니다. */
+
+.번호{ font-size:26px; font-weight:700; color:var(--흐린); letter-spacing:2px; margin-bottom:26px }
+.제목{ font-size:66px; font-weight:800; line-height:1.24; letter-spacing:-1.5px }
+.제목 b{ color:var(--강조) }
+.밑줄{ width:var(--밑줄폭); height:var(--밑줄굵기); background:var(--강조);
+       margin:34px 0 44px; border-radius:calc(var(--밑줄굵기) / 2) }
+
+.본문{ flex:1; display:flex; flex-direction:column; gap:26px;
+       font-size:36px; line-height:1.56; letter-spacing:-0.6px }
+.본문 b{ color:var(--강조); font-weight:700 }
+
+.줄{ display:flex; gap:20px; align-items:flex-start }
+.줄 .점{ flex:none; width:14px; height:14px; margin-top:18px;
+         background:var(--강조); border-radius:50% }
+
+.박스{ background:var(--연한); border-radius:18px; padding:34px 36px;
+       font-size:34px; line-height:1.5 }
+.박스 .작은{ font-size:27px; color:var(--흐린); margin-bottom:12px }
+
+.큰숫자{ font-size:128px; font-weight:800; color:var(--강조); line-height:1;
+         letter-spacing:-4px }
+
+.바닥{ margin-top:auto; padding-top:34px; border-top:2px solid var(--연한);
+       font-size:25px; color:var(--흐린); display:flex; justify-content:space-between }
+</style>
+</head>
+
+<!-- 반전 카드로 쓰려면:  <body class="반전">  -->
+<body>
+
+  <div class="번호">05</div>
+
+  <h1 class="제목">여기에 <b>핵심</b>을<br>한 줄로</h1>
+  <div class="밑줄"></div>
+
+  <div class="본문">
+
+    <div class="줄"><span class="점"></span>
+      <span>첫 줄은 <b>제일 중요한 것</b>부터</span></div>
+
+    <div class="줄"><span class="점"></span>
+      <span>한 카드에 세 줄까지. 더 넣으면 안 읽힙니다</span></div>
+
+    <div class="박스">
+      <div class="작은">직접 재본 것</div>
+      숫자를 <b>그대로</b> 적습니다
+    </div>
+
+  </div>
+
+  <div class="바닥">
+    <span>직접 해보고 적었습니다</span>
+    <span>blog.naver.com/내아이디</span>
+  </div>
+
+</body>
+</html>
