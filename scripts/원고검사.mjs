@@ -157,8 +157,19 @@ if (!fs.existsSync(인자)) {
 }
 
 const 할일 = fs.statSync(인자).isDirectory()
-  ? fs.readdirSync(인자).filter((f) => f.endsWith('.md') && !f.startsWith('_')).map((f) => path.join(인자, f))
+  ? fs.readdirSync(인자)
+      .filter((f) => f.endsWith('.md') && !f.startsWith('_') && !f.startsWith('0_'))
+      .sort().map((f) => path.join(인자, f))
   : [인자];
+
+// 🚨 검사할 게 없으면 "통과" 가 아니다. 조용히 0 으로 끝내면
+//    스킬이 「검사 통과」로 잘못 받아들인다. (2026-12-06 윈도우 검사에서 드러남)
+if (할일.length === 0) {
+  console.error(`\n✗ ${인자} 안에 검사할 원고(.md)가 없습니다.\n`);
+  console.error('   먼저 /blog 로 원고를 쓰세요.');
+  console.error('   (_ 과 0_ 으로 시작하는 파일은 안내문이라 검사에서 뺍니다)');
+  process.exit(1);
+}
 
 const 기준 = 기준읽기();
 let 전부통과 = true;

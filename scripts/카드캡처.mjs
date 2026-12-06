@@ -20,6 +20,7 @@ import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
 import { pathToFileURL } from 'node:url';
+import { 칸, 오른칸 } from './_공통.mjs';
 
 export const 너비 = 936;
 export const 높이 = 1170;
@@ -114,10 +115,10 @@ for (const { html, png } of 할일) {
     찍기(크롬, html, png);
     if (!fs.existsSync(png)) throw new Error('PNG 가 안 만들어졌습니다');
     const kb = Math.round(fs.statSync(png).size / 1024);
-    console.log(`  ✅ ${path.basename(png).padEnd(30)} ${String(kb).padStart(5)} KB`);
+    console.log(`  ✅ ${칸(path.basename(png), 30)} ${오른칸(kb, 5)} KB`);
   } catch (e) {
     const 끝줄 = String(e.stderr || e.message).trim().split('\n').pop();
-    console.log(`  ✗  ${path.basename(html).padEnd(30)} ${끝줄.slice(0, 60)}`);
+    console.log(`  ✗  ${칸(path.basename(html), 30)} ${끝줄.slice(0, 60)}`);
     실패 += 1;
   }
 }

@@ -18,6 +18,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import crypto from 'node:crypto';
+import { 칸, 오른칸, 너비, 자르기 } from './_공통.mjs';
 
 // ── .env 읽기 ────────────────────────────────────────────
 function 환경읽기() {
@@ -133,11 +134,8 @@ if (목록.length === 0) {
 }
 
 // ── 출력 ─────────────────────────────────────────────────
-const 폭 = Math.min(30, Math.max(12, ...목록.map((x) => [...x.키워드].length + 2)));
-const 칸 = (s, n) => {
-  const w = [...String(s)].reduce((a, c) => a + (/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(c) ? 2 : 1), 0);
-  return String(s) + ' '.repeat(Math.max(0, n - w));
-};
+// 폭도 글자 수가 아니라 터미널 너비로 잰다 (한글은 두 칸)
+const 폭 = Math.min(32, Math.max(12, ...목록.map((x) => 너비(x.키워드) + 2)));
 
 console.log();
 console.log(칸('키워드', 폭) + '      PC    모바일      합계   경쟁');
@@ -146,9 +144,9 @@ for (const x of 목록.slice(0, 40)) {
   const 표시 = x.미만 ? '< 10' : String(x.합계);
   const 별 = x.요청한말 ? '' : ' ·연관';
   console.log(
-    칸(x.키워드.slice(0, 28), 폭) +
-    String(x.pc).padStart(8) + String(x.모바일).padStart(10) +
-    표시.padStart(10) + '   ' + x.경쟁 + 별
+    칸(자르기(x.키워드, 폭 - 2), 폭) +
+    오른칸(x.pc, 8) + 오른칸(x.모바일, 10) +
+    오른칸(표시, 10) + '   ' + x.경쟁 + 별
   );
 }
 
@@ -163,7 +161,7 @@ for (const x of 목록.filter((y) => y.요청한말)) {
   else if (x.합계 < 500) 판정 = '해볼 만하다 — 작지만 잡기 쉽다';
   else if (x.경쟁 === '높음') 판정 = '나중에 — 수요는 큰데 경쟁이 세다';
   else 판정 = '지금 도전';
-  console.log(`  ${칸(x.키워드.slice(0, 24), 26)} ${String(x.합계).padStart(7)}  ${판정}`);
+  console.log(`  ${칸(자르기(x.키워드, 24), 26)} ${오른칸(x.합계, 7)}  ${판정}`);
 }
 
 // ── 기록 ─────────────────────────────────────────────────

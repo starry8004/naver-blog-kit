@@ -16,6 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { 칸, 자르기 } from './_공통.mjs';
 
 const 기준너비 = 936;
 const 기준높이 = 1170;
@@ -73,7 +74,7 @@ if (대상.length === 0) {
 }
 
 console.log(`\n🖼  이미지검사 — ${폴더}\n`);
-console.log('파일'.padEnd(30) + '크기'.padEnd(16) + 'JPG');
+console.log(칸('파일', 30) + 칸('크기', 16) + 'JPG');
 console.log('─'.repeat(62));
 
 const jpg폴더 = path.join(폴더, 'jpg');
@@ -82,14 +83,14 @@ let 실패 = 0, 확인 = [];
 for (const f of 대상) {
   const png = path.join(폴더, f);
   const 크기 = 크기읽기(png);
-  const 줄 = [f.slice(0, 28).padEnd(30)];
+  const 줄 = [칸(자르기(f, 28), 30)];
   let 이줄실패 = false;
 
-  if (!크기) { 줄.push('✗ 못 읽음'.padEnd(16)); 이줄실패 = true; }
+  if (!크기) { 줄.push(칸('✗ 못 읽음', 16)); 이줄실패 = true; }
   else {
     const 맞나 = 크기.w === 기준너비 && 크기.h === 기준높이;
     const 세로 = 크기.h > 크기.w;
-    줄.push(`${맞나 ? '✅' : (세로 ? '⚠' : '✗')} ${크기.w}×${크기.h}`.padEnd(16));
+    줄.push(칸(`${맞나 ? '✅' : (세로 ? '⚠' : '✗')} ${크기.w}×${크기.h}`, 16));
     if (!맞나) {
       이줄실패 = !세로;
       확인.push(`${f} — ${크기.w}×${크기.h} (기준 ${기준너비}×${기준높이})${세로 ? '' : ' 🚨 가로다'}`);

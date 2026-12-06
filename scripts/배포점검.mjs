@@ -14,6 +14,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
+import { 칸, 경로통일 } from './_공통.mjs';
 
 // ── 넘겨도 되는 것 ───────────────────────────────────────
 const 보낼것 = [
@@ -26,6 +27,7 @@ const 보낼것 = [
   '내정보.템플릿.md',
   '.env.example',
   '.gitignore',
+  '.gitattributes',        // .ps1 의 BOM·CRLF 를 깃이 건드리지 않게
   '00_시작하기.md',
   'install.sh',             // 한 줄 설치 (맥)
   'install.ps1',            // 한 줄 설치 (윈도우)
@@ -84,10 +86,13 @@ const 봐주는말 = [
 ];
 
 // ── 파일 모으기 ──────────────────────────────────────────
+// 🚨 윈도우에서는 path.join 이 \ 로 경로를 만든다.
+//    아래 비교는 전부 / 기준이라, 통일하지 않으면 폴더 안 파일이 하나도 안 걸린다.
+//    (2026-12-06 윈도우 검사에서 드러남 — 개인정보 검사가 사실상 꺼져 있었다)
 function 파일모으기(뿌리, 바닥 = 뿌리) {
   const out = [];
   if (!fs.existsSync(뿌리)) return out;
-  if (!fs.statSync(뿌리).isDirectory()) return [path.relative(바닥, 뿌리) || 뿌리];
+  if (!fs.statSync(뿌리).isDirectory()) return [경로통일(path.relative(바닥, 뿌리) || 뿌리)];
   for (const 이름 of fs.readdirSync(뿌리)) {
     if (이름 === '.git' || 이름 === 'node_modules' || 이름 === '.DS_Store') continue;
     out.push(...파일모으기(path.join(뿌리, 이름), 바닥));
@@ -95,7 +100,7 @@ function 파일모으기(뿌리, 바닥 = 뿌리) {
   return out;
 }
 
-const 전부 = 파일모으기('.').map((p) => p.replace(/^\.\//, ''));
+const 전부 = 파일모으기('.').map(경로통일);
 const 보낼목록 = 전부.filter((f) => 보낼것.some((a) => f === a || f.startsWith(a + '/')));
 const 남는것 = 전부.filter((f) => !보낼목록.includes(f));
 
@@ -126,7 +131,7 @@ let 걸린것 = 0;
 for (const f of 보낼목록) {
   if (!텍스트확장.test(f) && path.basename(f) !== '.gitignore') continue;
   let t;
-  try { t = fs.readFileSync(f, 'utf8'); } catch { continue; }
+  try { t = fs.readFileSync(path.normalize(f), 'utf8'); } catch { continue; }
   const 줄들 = t.split('\n');
 
   for (const { 이름, re } of 수상한패턴) {
@@ -158,7 +163,7 @@ for (const f of 보낼목록) {
   const k = f.includes('/') ? f.split('/').slice(0, 2).join('/').replace(/\/[^/]*$/, '') : '(뿌리)';
   묶음[k] = (묶음[k] || 0) + 1;
 }
-for (const [k, v] of Object.entries(묶음).sort()) console.log(`  ${k.padEnd(28)} ${v}개`);
+for (const [k, v] of Object.entries(묶음).sort()) console.log(`  ${칸(k, 28)} ${v}개`);
 
 // 빠진 필수 파일
 const 필수 = ['CLAUDE.템플릿.md', '내정보.템플릿.md', '.env.example', '00_시작하기.md',
@@ -200,7 +205,7 @@ if (사본자리 >= 0) {
 
     const 비울것 = 비우고보낼것.find((x) => x.경로 === f);
     if (비울것) {
-      const t = fs.readFileSync(f, 'utf8');
+      const t = fs.readFileSync(path.normalize(f), 'utf8');
       if (비울것.자리.test(t)) {
         fs.writeFileSync(도착, t.replace(비울것.자리, 비울것.대신));
         console.log(`  ○ ${f} — ${비울것.무엇} 을 비우고 복사`);
@@ -208,7 +213,7 @@ if (사본자리 >= 0) {
         continue;
       }
     }
-    fs.copyFileSync(f, 도착);
+    fs.copyFileSync(path.normalize(f), 도착);
   }
   // 빈 작업 폴더를 미리 만들어 둔다
   for (const d of ['posts', '말투표본', '_측정기록']) {

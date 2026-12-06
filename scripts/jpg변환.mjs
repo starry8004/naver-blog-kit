@@ -18,6 +18,7 @@ import fs from 'node:fs';
 import path from 'node:path';
 import os from 'node:os';
 import { execFileSync } from 'node:child_process';
+import { 칸, 오른칸 } from './_공통.mjs';
 
 const 인자 = process.argv.slice(2);
 const 입력 = 인자.find((a) => !a.startsWith('--'));
@@ -101,10 +102,10 @@ for (const png of 할일) {
     if (!fs.existsSync(jpg)) throw new Error('파일이 안 만들어졌습니다');
     const kb = Math.round(fs.statSync(jpg).size / 1024);
     const 표시 = kb > 160 ? '⚠ 크다' : kb < 40 ? '⚠ 작다' : '✅';
-    console.log(`  ${표시} ${path.basename(jpg).padEnd(30)} ${String(kb).padStart(5)} KB`);
+    console.log(`  ${표시} ${칸(path.basename(jpg), 30)} ${오른칸(kb, 5)} KB`);
   } catch (e) {
     const 끝줄 = String(e.stderr || e.message).trim().split('\n').pop();
-    console.log(`  ✗  ${path.basename(png).padEnd(30)} ${끝줄.slice(0, 60)}`);
+    console.log(`  ✗  ${칸(path.basename(png), 30)} ${끝줄.slice(0, 60)}`);
     실패 += 1;
   }
 }

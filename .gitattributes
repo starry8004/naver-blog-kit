@@ -1,0 +1,11 @@
+# PowerShell 5.1 은 BOM 없는 .ps1 을 CP949 로 읽어 한글을 깨뜨린다.
+# 깨진 글자가 따옴표를 먹어 문법 오류까지 난다. (2026-12-06 확인)
+# 그래서 깃이 .ps1 의 바이트를 건드리지 않게 막는다 — BOM 과 CRLF 가 그대로 보존된다.
+*.ps1 -text
+
+# 나머지 텍스트는 LF 로 통일
+*.md    text eol=lf
+*.mjs   text eol=lf
+*.sh    text eol=lf
+*.html  text eol=lf
+*.css   text eol=lf

@@ -15,6 +15,7 @@
 import fs from 'node:fs';
 import path from 'node:path';
 import { 크롬찾기, 찍기 } from './카드캡처.mjs';
+import { 칸 } from './_공통.mjs';
 
 const 템플릿 = ['이미지/카드-템플릿.html', '../이미지/카드-템플릿.html']
   .find((p) => fs.existsSync(p));
@@ -52,12 +53,6 @@ function 갈아끼우기(css, 이름) {
     + `\n/* 테마-끝 */`;
   fs.writeFileSync(템플릿, s.replace(자리, 블록));
 }
-
-// 한글은 두 칸을 차지한다. padEnd 로는 줄이 안 맞는다
-const 칸 = (s, n) => {
-  const w = [...String(s)].reduce((a, c) => a + (/[가-힣ㄱ-ㅎㅏ-ㅣ]/.test(c) ? 2 : 1), 0);
-  return String(s) + ' '.repeat(Math.max(1, n - w));
-};
 
 const 목록 = 테마읽기();
 const 인자 = process.argv.slice(2);

@@ -88,7 +88,6 @@ node scripts/jpg변환.mjs 이미지/
 ```
 
 네이버에 넣는 건 PNG 가 아니라 **JPG** 입니다. PNG 는 용량이 서너 배입니다.
-맥은 `sips`, 윈도우는 PowerShell 을 씁니다. **따로 깔 것이 없습니다.**
 
 ### 4. 검사한다
 
@@ -113,7 +112,6 @@ node scripts/이미지검사.mjs 이미지/
 ```bash
 cd 이미지 && mkdir -p jpg
 for f in [01]*.png; do
-  sips -s format jpeg -s formatOptions 88 "$f" --out "jpg/${f%.png}.jpg"
 done
 ```
 

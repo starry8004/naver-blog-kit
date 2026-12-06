@@ -1,4 +1,4 @@
-# 윈도우_설치.ps1 — PowerShell 에서 한 번 돌리면 됩니다.
+﻿# 윈도우_설치.ps1 — PowerShell 에서 한 번 돌리면 됩니다.
 #
 #   도는 법:  파일을 마우스 오른쪽 클릭 → "PowerShell에서 실행"
 #            또는 PowerShell 을 열고:
@@ -10,6 +10,20 @@
 #
 #   ⚠️ 만든 사람은 맥에서 작성했고 윈도우에서 끝까지 돌려보지 못했습니다.
 #      안 되는 게 있으면 화면에 나온 글자를 그대로 알려주세요.
+
+# ─────────────────────────────────────────────────────────
+# PowerShell 5.1 은 이 파일을 시스템 코드페이지(한국어=CP949)로 읽습니다.
+# 그래서 이 파일은 반드시 **UTF-8 BOM** 으로 저장되어야 합니다.
+# BOM 이 없으면 한글이 깨지고, 깨진 글자가 따옴표를 먹어 문법 오류가 납니다.
+# (2026-12-06 윈도우 11 / PowerShell 5.1 에서 확인)
+#
+# 아래 두 줄은 Node 가 내보내는 UTF-8 한글이 안 깨지게 합니다.
+# ─────────────────────────────────────────────────────────
+try {
+  [Console]::OutputEncoding = [System.Text.Encoding]::UTF8
+  $OutputEncoding = [System.Text.Encoding]::UTF8
+  chcp 65001 > $null
+} catch { }
 
 $ErrorActionPreference = 'Continue'
 Set-Location (Join-Path $PSScriptRoot '..')
