@@ -122,8 +122,19 @@ Write-Host ""
 
 # ── 3. 클로드 코드 ──────────────────────────────
 Write-Host "[3/5] 클로드 코드를 봅니다"
+$vscExt = @()
+foreach ($d in @("$env:USERPROFILE\.vscode\extensions", "$env:USERPROFILE\.cursor\extensions")) {
+  if (Test-Path $d) {
+    $vscExt += Get-ChildItem $d -Directory -Filter "anthropic.claude-code-*" -ErrorAction SilentlyContinue
+  }
+}
 if (Get-Command claude -ErrorAction SilentlyContinue) {
   Write-Host "      ✅ 이미 있습니다"
+} elseif ($vscExt.Count -gt 0) {
+  Write-Host "      ✅ VS Code 확장앱에 들어 있습니다"
+  Write-Host "         $($vscExt[-1].Name)"
+  Write-Host "         npm 으로 또 깔지 않습니다. 400MB 를 아낍니다."
+  Write-Host "         쓰실 때는 VS Code 왼쪽 클로드 아이콘을 누르세요."
 } else {
   Write-Host "      없습니다. 깝니다. (1~2분 걸립니다)"
   Write-Host "      $ npm install -g @anthropic-ai/claude-code"

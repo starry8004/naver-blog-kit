@@ -58,8 +58,20 @@ echo ""
 # ── 2. 클로드 코드 ──────────────────────────────
 echo "[2/4] 클로드 코드를 봅니다"
 
+VSC_EXT=""
+for d in "$HOME/.vscode/extensions" "$HOME/.cursor/extensions"; do
+  [ -d "$d" ] || continue
+  found=$(ls -d "$d"/anthropic.claude-code-* 2>/dev/null | tail -1)
+  [ -n "$found" ] && VSC_EXT="$found"
+done
+
 if command -v claude >/dev/null 2>&1; then
   echo "      ✅ 이미 있습니다"
+elif [ -n "$VSC_EXT" ]; then
+  echo "      ✅ VS Code 확장앱에 들어 있습니다"
+  echo "         $(basename "$VSC_EXT")"
+  echo "         npm 으로 또 깔지 않습니다. 400MB 를 아낍니다."
+  echo "         쓰실 때는 VS Code 왼쪽 클로드 아이콘을 누르세요."
 else
   echo "      없습니다. 깝니다. (1~2분 걸립니다)"
   echo "      $ npm install -g @anthropic-ai/claude-code"
