@@ -65,6 +65,7 @@ Antigravity · 커서 · VS Code 에서 **키트 폴더를 연 뒤** 그대로 �
 - 실패하면 멈추고, 화면에 나온 글자를 그대로 보여주세요. 혼자 우회하지 마세요
 - .env 파일의 내용은 절대 화면에 출력하지 마세요 (열쇠가 들어 있습니다)
 - 설정 파일이 이미 있으면 덮어쓰지 말고 그대로 두세요
+- ⛔ sudo·관리자 권한이 필요한 npm 설치는 하지 마세요
 
 [할 일]
 1. 내 운영체제가 맥인지 윈도우인지 확인하세요
@@ -73,8 +74,9 @@ Antigravity · 커서 · VS Code 에서 **키트 폴더를 연 뒤** 그대로 �
    - 낮거나 없으면: 맥은 brew install node,
      윈도우는 winget install OpenJS.NodeJS.LTS 로 깝니다
    - 둘 다 안 되면 nodejs.org 에서 LTS 를 받으라고 알려주고 멈추세요
-3. claude 명령이 있는지 보세요. 없으면
-   npm install -g @anthropic-ai/claude-code 로 깝니다
+3. claude 명령이 있는지 **확인만** 하세요
+   ⛔ 없어도 npm 으로 깔지 마세요. 지금 이 채팅이 바로 클로드 코드입니다
+   (VS Code 확장앱·데스크탑 앱 안에 들어 있습니다)
 4. 설정 파일을 만듭니다 (없을 때만)
    .env.example → .env
    CLAUDE.템플릿.md → CLAUDE.md
@@ -133,7 +135,7 @@ Antigravity · 커서 · VS Code 에서 **키트 폴더를 연 뒤** 그대로 �
 | 증상 | 대응 |
 |---|---|
 | `command not found: node` | 터미널을 껐다 켭니다. 설치 직후엔 꼭 그래야 합니다 |
-| `EACCES` / `permission denied` (맥) | 명령 앞에 `sudo ` 를 붙이고 맥 비번을 칩니다 |
+| `EACCES` / `permission denied` (맥) | 🚨 **npm 설치라면 `sudo` 를 붙이지 마세요.** 확장앱에 이미 들어 있습니다. 다른 명령이면 폴더 자리를 먼저 보세요 |
 | `스크립트를 실행할 수 없으므로` (윈도우) | `Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` |
 | 경로를 못 찾음 (윈도우) | 폴더를 `C:\blogkit` 으로 옮깁니다 (한글 경로 문제) |
 | `.env` 가 없다고 함 (윈도우) | 메모장이 `.env.txt` 로 저장한 것. `Rename-Item .env.txt .env` |
