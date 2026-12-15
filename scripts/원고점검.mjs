@@ -1,198 +1,166 @@
 #!/usr/bin/env node
-// 원고점검.mjs — 저장·발행 전에 원고를 숫자로 점검한다.
+// 원고점검.mjs — 에디터에 넣기 전, 원고를 숫자로 재서 규칙에 맞는지 본다.
 //
-//   사용:  node scripts/원고점검.mjs posts/261203_키워드.md
-//          node scripts/원고점검.mjs posts/            ← 폴더 안 .md 전부
+//   node scripts/원고점검.mjs posts/261208_글.md
+//   node scripts/원고점검.mjs posts/          ← 폴더의 원고 전부 (_ 와 0_ 으로 시작하는 건 뺀다)
 //
-//   기준은 CLAUDE.md 7번 "글 규칙"에서 읽는다. 없으면 아래 기본값을 쓴다.
+//   기준은 두 군데서 읽는다
+//     CLAUDE.md 7번 글 규칙   분량·이미지·소제목·빨강·키워드 반복
+//     규칙/말투수치.md 0번    한 문장 길이 범위 (말투재기.mjs 가 잰 것)
+//   못 읽으면 아래 「기본값」 을 쓴다. 이 숫자들은 네이버 공식이 아니라 운영하며 정한 선이다.
 //
-//   ⚠️ 이 숫자들은 네이버 공식 기준이 아니다. 내가 정한 운영 기준선이다.
-//      글이 쌓이면 내 순위 데이터로 다시 잡는다.
-//
-//   스크립트가 못 잡는 것은 사람이 본다. 마지막에 목록으로 띄운다.
+//   결과
+//     ✗ 실패   고쳐야 저장한다         → 하나라도 있으면 끝 코드 1
+//     ⚠ 살펴봄  왜 떴는지 보고 판단한다 (프롬프트 블록의 긴 줄 같은 것)
+//     ✅ 통과
 
 import fs from 'node:fs';
 import path from 'node:path';
 
-const 기본기준 = {
-  분량: 1400,
-  이미지: 8,
-  소제목최소: 5,
-  소제목최대: 7,
-  질문형최소: 2,
-  빨강최대: 4,
-  줄길이: 40,      // 이보다 길면 알려준다 (프롬프트·코드는 예외일 수 있음)
-  문단줄수: 5,     // 빈 줄 없이 이어진 줄 수
-};
+const 기본값 = { 분량: 1400, 이미지: 8, 소제목: [5, 7], 질문형: 2, 빨강: 4, 키워드반복: 5, 문단줄: 5, 줄길이: 40 };
+const 찾기 = (...후보) => 후보.find((p) => fs.existsSync(p));
 
-// ── CLAUDE.md 7번에서 기준 읽기 ──────────────────────────
-function 기준읽기() {
-  const 기준 = { ...기본기준 };
-  for (const p of ['CLAUDE.md', '../CLAUDE.md', 'CLAUDE.템플릿.md']) {
-    if (!fs.existsSync(p)) continue;
-    const t = fs.readFileSync(p, 'utf8');
-    const m = (re) => { const x = t.match(re); return x ? Number(String(x[1]).replace(/,/g, '')) : null; };
-    기준.분량 = m(/\|\s*분량\s*\|\s*([\d,]+)\s*자/) ?? 기준.분량;
-    기준.이미지 = m(/\|\s*이미지\s*\|\s*(\d+)\s*장/) ?? 기준.이미지;
-    const 소 = t.match(/\|\s*소제목\s*\|\s*(\d+)\s*[~–-]\s*(\d+)\s*개/);
-    if (소) { 기준.소제목최소 = Number(소[1]); 기준.소제목최대 = Number(소[2]); }
-    기준.빨강최대 = m(/\|\s*빨강 강조\s*\|[^|]*?(\d+)\s*곳/) ?? 기준.빨강최대;
-    break;
+// ── 기준 읽기 ────────────────────────────────────────────
+function 기준만들기() {
+  const 기준 = { ...기본값, 문장범위: null, 출처: '기본값' };
+  const 설정 = 찾기('CLAUDE.md', '../CLAUDE.md');
+  if (설정) {
+    const t = fs.readFileSync(설정, 'utf8');
+    const 칸 = (이름) => (t.match(new RegExp(`\\|\\s*\\**${이름}\\**\\s*\\|([^|\\n]+)\\|`)) || [])[1] ?? '';
+    const 수 = (s) => (s.match(/[\d,]+/) ? Number(s.match(/[\d,]+/)[0].replace(/,/g, '')) : null);
+    기준.분량 = 수(칸('분량')) ?? 기준.분량;
+    기준.이미지 = 수(칸('이미지')) ?? 기준.이미지;
+    const 소 = 칸('소제목').match(/(\d+)\s*[~–-]\s*(\d+)/);
+    if (소) 기준.소제목 = [Number(소[1]), Number(소[2])];
+    기준.빨강 = 수(칸('빨강 강조')) ?? 기준.빨강;
+    기준.키워드반복 = 수(칸('키워드 반복')) ?? 기준.키워드반복;
+    기준.출처 = 설정;
+  }
+  const 말투 = 찾기('규칙/말투수치.md', '../규칙/말투수치.md');
+  if (말투) {
+    const m = fs.readFileSync(말투, 'utf8').match(/한 문장 길이\s*\|[^|]*?(\d+)\s*[~–-]\s*(\d+)\s*자/);
+    if (m) 기준.문장범위 = [Number(m[1]), Number(m[2])];
   }
   return 기준;
 }
 
-// ── 원고 뜯기 ────────────────────────────────────────────
-function 뜯기(원문) {
-  // 앞머리(--- … ---) 떼기
+// 빨강인가: 빨간 기운이 세고 초록·파랑이 약한 색 (#e8344e, #c0392b, red …)
+function 붉은가(c) {
+  if (/^red$/i.test(c)) return true;
+  const n = parseInt(c.slice(1), 16), R = n >> 16, G = (n >> 8) & 255, B = n & 255;
+  return R >= 150 && R - Math.max(G, B) >= 80;
+}
+
+// ── 원고 읽기 ────────────────────────────────────────────
+function 원고읽기(파일) {
+  const 원문 = fs.readFileSync(파일, 'utf8').replace(/\r/g, '');
+  const 머리 = {};
   let 본문 = 원문;
-  if (원문.startsWith('---')) {
-    const 끝 = 원문.indexOf('\n---', 3);
-    if (끝 > 0) 본문 = 원문.slice(끝 + 4);
+  const 앞 = 원문.match(/^---\n([\s\S]*?)\n---\n?/);
+  if (앞) {
+    for (const l of 앞[1].split('\n')) { const i = l.indexOf(':'); if (i > 0) 머리[l.slice(0, i).trim()] = l.slice(i + 1).trim(); }
+    본문 = 원문.slice(앞[0].length);
   }
   const 줄들 = 본문.split('\n');
-
-  const 이미지 = [...본문.matchAll(/\[🖼[^\]]*\]/g)].map((m) => m[0]);
-  const 소제목 = 줄들.filter((l) => /^■\s+/.test(l.trim())).map((l) => l.trim().slice(2).trim());
-  const 질문형 = 소제목.filter((h) => /[?？]\s*$/.test(h));
-  const 빨강 = [...본문.matchAll(/<span style="color:[^"]+">/g)];
-  const 표 = 줄들.filter((l) => /^\|.*\|/.test(l.trim()) && !/^\|[\s:|-]+\|$/.test(l.trim()));
-  const 해시태그 = 줄들.find((l) => /^#\S/.test(l.trim()) && (l.match(/#/g) || []).length >= 3);
-
-  // 글자 수 — 서식과 자리표시를 뺀 알맹이만
-  const 알맹이 = 본문
-    .replace(/^---[\s\S]*?\n---/, '')
-    .replace(/\[🖼[^\]]*\]/g, '')
-    .replace(/<[^>]+>/g, '')
-    .replace(/^\|.*$/gm, '')
-    .replace(/^#.*$/gm, '')
-    .replace(/[*_`>#|-]/g, '')
-    .replace(/\s+/g, '');
-
-  // 통짜 문단 — 빈 줄 없이 이어진 줄 수
-  let 연속 = 0, 최대연속 = 0;
-  for (const l of 줄들) {
-    if (l.trim() === '') 연속 = 0;
-    else if (/^[|#]/.test(l.trim())) 연속 = 0;   // 표·해시태그는 센다고 의미 없음
-    else { 연속 += 1; 최대연속 = Math.max(최대연속, 연속); }
-  }
-
-  const 긴줄 = 줄들
-    .map((l, i) => ({ n: i + 1, s: l.trim() }))
-    .filter((x) => x.s.length > 기본기준.줄길이 && !/^[|#]/.test(x.s) && !/^\[🖼/.test(x.s));
-
-  const 잔해 = 줄들
-    .map((l, i) => ({ n: i + 1, s: l.trim() }))
-    .filter((x) => /\[(?!🖼|버튼\])[^\]]*\]/.test(x.s) && !/\[.*\]\(.*\)/.test(x.s));
-
-  return { 본문, 줄들, 이미지, 소제목, 질문형, 빨강, 표, 해시태그, 알맹이, 최대연속, 긴줄, 잔해 };
+  const 앞줄수 = 앞 ? 앞[0].split('\n').length - 1 : 0;   // 줄 번호를 파일 기준으로 맞출 때 더한다
+  const 제목 = 머리['제목'] || (본문.match(/^#\s+(.+)$/m) || [])[1] || '';
+  const 키워드 = (머리['타겟 키워드'] || '').split('/').map((s) => s.trim()).filter(Boolean);
+  const 코드밖 = 본문.replace(/```[\s\S]*?```/g, '');
+  const 줄글 = 코드밖
+    .replace(/^\s*\|.*$/gm, '').replace(/^\s*#.*$/gm, '').replace(/\[🖼[^\]]*\]/g, '')
+    .replace(/<[^>]*>/g, '').replace(/^(\s*)■\s*/gm, '$1').replace(/[*_`>]/g, '');   // 소제목도 읽히는 글이라 센다. ■ 표시만 뺀다
+  return {
+    머리, 본문, 줄들, 앞줄수, 제목, 키워드, 줄글,
+    소제목: 줄들.filter((l) => /^\s*■\s+/.test(l)).map((l) => l.replace(/^\s*■\s+/, '').trim()),
+    그림: [...본문.matchAll(/\[🖼\s*([①-⑳])?[^\]]*\]/g)].map((m) => m[1] || ''),
+    빨강: [...본문.matchAll(/<span style="color:\s*(#[0-9a-f]{6}|red)/gi)].filter(([, c]) => 붉은가(c)).length,
+    표: 줄들.some((l) => /^\s*\|.*\|\s*$/.test(l) && !/^\s*\|[\s:|-]+\|\s*$/.test(l)),
+    해시태그: 줄들.some((l) => (l.trim().match(/(^|\s)#[^\s#]+/g) || []).length >= 3),
+  };
 }
 
-// ── 한 편 검사 ───────────────────────────────────────────
-function 검사(파일, 기준) {
-  const 원문 = fs.readFileSync(파일, 'utf8');
-  const d = 뜯기(원문);
-  const 통과 = [], 실패 = [], 확인 = [];
+// ── 검사표 ───────────────────────────────────────────────
+// 한 줄 = 한 규칙.  [이름, 재기(원고, 기준) → { 됨, 값, 바람 }, 등급]
+//   등급 '꼭' 은 실패면 ✗, '봄' 은 실패면 ⚠
+const 글자수 = (s) => s.replace(/\s/g, '').length;
+const 검사표 = [
+  ['분량', (r, k) => ({ 됨: 글자수(r.줄글) >= k.분량, 값: `${글자수(r.줄글).toLocaleString()}자`, 바람: `${k.분량.toLocaleString()}자 이상` }), '꼭'],
+  ['이미지', (r, k) => ({ 됨: r.그림.length >= k.이미지, 값: `${r.그림.length}장`, 바람: `${k.이미지}장 이상` }), '꼭'],
+  ['이미지 번호', (r) => {
+    const 순서 = '①②③④⑤⑥⑦⑧⑨⑩⑪⑫⑬⑭⑮⑯⑰⑱⑲⑳';
+    const 어긋남 = r.그림.findIndex((c, i) => c && 순서.indexOf(c) !== i);
+    return { 됨: 어긋남 < 0, 값: 어긋남 < 0 ? '차례대로' : `${어긋남 + 1}번째가 ${r.그림[어긋남]}`, 바람: '①부터 차례대로' };
+  }, '꼭'],
+  ['소제목', (r, k) => ({ 됨: r.소제목.length >= k.소제목[0] && r.소제목.length <= k.소제목[1], 값: `${r.소제목.length}개`, 바람: `${k.소제목[0]}–${k.소제목[1]}개` }), '꼭'],
+  ['질문형 소제목', (r, k) => { const n = r.소제목.filter((h) => /[?？]\s*$/.test(h)).length; return { 됨: n >= k.질문형, 값: `${n}개`, 바람: `${k.질문형}개 이상` }; }, '꼭'],
+  ['빨강 강조', (r, k) => ({ 됨: r.빨강 <= k.빨강, 값: `${r.빨강}곳`, 바람: `${k.빨강}곳 이하` }), '꼭'],
+  ['제목 대시', (r) => ({ 됨: !/[—–]|\s-\s/.test(r.제목), 값: r.제목 ? (/[—–]|\s-\s/.test(r.제목) ? '대시 있음' : '없음') : '제목 없음', 바람: '대시 없이 쉼표·괄호' }), '꼭'],
+  ['제목 속 검색어', (r) => {
+    if (!r.키워드.length) return { 됨: false, 값: '머리말에 타겟 키워드 없음', 바람: '타겟 키워드: 를 적는다' };
+    const 빠짐 = r.키워드[0].split(/\s+/).filter((w) => !r.제목.replace(/\s/g, '').includes(w));
+    return { 됨: !빠짐.length, 값: 빠짐.length ? `「${빠짐.join(' ')}」 가 제목에 없음` : `「${r.키워드[0]}」 다 들어감`, 바람: '타겟 키워드 낱말이 제목에 다 있다' };
+  }, '꼭'],
+  ['키워드 반복', (r, k) => {
+    if (!r.키워드.length) return { 됨: true, 값: '잴 키워드 없음', 바람: '' };
+    const 붙인 = r.키워드[0].replace(/\s/g, '');
+    const n = (r.줄글.replace(/\s/g, '').match(new RegExp(붙인.replace(/[.*+?^${}()|[\]\\]/g, '\\$&'), 'g')) || []).length;
+    return { 됨: n <= k.키워드반복, 값: `「${r.키워드[0]}」 ${n}번`, 바람: `${k.키워드반복}번 이하` };
+  }, '꼭'],
+  ['썸네일 문구', (r) => ({ 됨: !!r.머리['썸네일'], 값: r.머리['썸네일'] || '없음', 바람: '머리말에 썸네일: 꼬리표 / 큰 글 / 숫자 (규칙/썸네일.md)' }), '봄'],
+  ['표', (r) => ({ 됨: r.표, 값: r.표 ? '있음' : '없음', 바람: '하나는 넣는다' }), '꼭'],
+  ['해시태그', (r) => ({ 됨: r.해시태그, 값: r.해시태그 ? '있음' : '없음', 바람: '끝에 한 줄' }), '꼭'],
+  ['남은 자리표시', (r) => {
+    const 줄번호 = r.줄들.map((l, i) => [l, i + 1]).filter(([l]) => /【[^】]*】|\[(?!🖼|버튼\])[^\]\n]{1,20}\](?!\()/.test(l)).map(([, n]) => n + r.앞줄수);
+    return { 됨: !줄번호.length, 값: 줄번호.length ? `${줄번호.slice(0, 3).join(', ')}줄` : '없음', 바람: '【 】·[ ] 가 남지 않는다' };
+  }, '꼭'],
+  ['빈 줄 없이 이어진 줄', (r, k) => {
+    let 지금 = 0, 최대 = 0;
+    for (const l of r.본문.replace(/```[\s\S]*?```/g, '').split('\n')) {
+      지금 = !l.trim() || /^\s*[|#]/.test(l) ? 0 : 지금 + 1; 최대 = Math.max(최대, 지금);
+    }
+    return { 됨: 최대 < k.문단줄, 값: `최대 ${최대}줄`, 바람: `${k.문단줄 - 1}줄까지` };
+  }, '꼭'],
+  ['문장 길이', (r, k) => {
+    if (!k.문장범위) return { 됨: false, 값: '말투를 아직 안 잼', 바람: '내글표본/ 세 편 → /말투재기' };
+    const 긴것 = r.줄글.split(/(?<=[.?!])\s+|\n/).map((s) => s.trim()).filter((s) => [...s].length > k.문장범위[1] + 10);
+    return { 됨: 긴것.length <= 2, 값: `내 범위(${k.문장범위[1]}자)를 10자 넘게 넘는 문장 ${긴것.length}개`, 바람: '2개까지. 넘으면 끊는다' };
+  }, '봄'],
+  ['긴 줄', (r, k) => {
+    const 긴 = r.줄들.filter((l) => l.trim().length > k.줄길이 && !/^\s*[|#[]/.test(l)).length;
+    return { 됨: 긴 === 0, 값: `${긴}줄`, 바람: `${k.줄길이}자 넘는 줄 없음. 프롬프트·코드면 그대로 둔다` };
+  }, '봄'],
+];
 
-  const 재기 = (조건, 좋음, 나쁨, 칸 = 통과) => (조건 ? 통과 : (칸 === 확인 ? 확인 : 실패)).push(조건 ? 좋음 : 나쁨);
-
-  재기(d.알맹이.length >= 기준.분량,
-    `본문 ${d.알맹이.length.toLocaleString()}자`,
-    `본문 ${d.알맹이.length.toLocaleString()}자 (기준 ${기준.분량.toLocaleString()}자)`);
-
-  재기(d.이미지.length >= 기준.이미지,
-    `이미지 ${d.이미지.length}장`,
-    `이미지 ${d.이미지.length}장 (기준 ${기준.이미지}장)`);
-
-  const 소n = d.소제목.length;
-  재기(소n >= 기준.소제목최소 && 소n <= 기준.소제목최대,
-    `소제목 ${소n}개`,
-    `소제목 ${소n}개 (기준 ${기준.소제목최소}~${기준.소제목최대}개)`);
-
-  재기(d.질문형.length >= 기준.질문형최소,
-    `질문형 소제목 ${d.질문형.length}개`,
-    `질문형 소제목 ${d.질문형.length}개 (기준 ${기준.질문형최소}개 이상)`);
-
-  재기(d.빨강.length <= 기준.빨강최대,
-    `빨강 강조 ${d.빨강.length}곳`,
-    `빨강 강조 ${d.빨강.length}곳 (기준 ${기준.빨강최대}곳 이하)`);
-
-  재기(d.표.length > 0, '표 있음', '표 없음 — 하나는 넣는다');
-  재기(d.최대연속 < 기본기준.문단줄수,
-    '통짜 문단 없음',
-    `빈 줄 없이 ${d.최대연속}줄 이어짐 — 쪼갠다`);
-  재기(d.잔해.length === 0, '자리표시 없음',
-    `자리표시 ${d.잔해.length}곳: ${d.잔해.slice(0, 2).map((x) => x.n + '줄').join(', ')}`);
-  재기(!!d.해시태그, '해시태그 있음', '해시태그 없음');
-
-  // 이미지 번호가 순서대로인지
-  const 번호 = d.이미지.map((s) => '①②③④⑤⑥⑦⑧⑨⑩'.indexOf((s.match(/[①-⑩]/) || [''])[0]));
-  const 순서대로 = 번호.every((v, i) => v === i);
-  재기(순서대로, '이미지 번호 순서대로', '이미지 번호가 어긋났다');
-
-  // ── 확인만 (실패 아님) ──
-  if (d.긴줄.length > 0)
-    확인.push(`긴 줄 ${d.긴줄.length}개 (${d.긴줄.slice(0, 3).map((x) => x.n + '줄').join(', ')}) — 프롬프트·코드면 그대로 둔다`);
-
-  // 말투 측정 여부
-  const 말투경로 = ['규칙/말투수치.md', '../규칙/말투수치.md'].find((p) => fs.existsSync(p));
-  if (말투경로) {
-    const t = fs.readFileSync(말투경로, 'utf8');
-    if (/아직 재지 않았|측정 전|채워지지 않/.test(t))
-      확인.push('말투를 아직 안 쟀다 — 내글표본/ 에 글 세 편을 넣고 /말투재기');
-  }
-
-  return { 파일, 통과, 실패, 확인, d };
-}
-
-// ── 실행 ─────────────────────────────────────────────────
-const 인자 = process.argv[2];
-if (!인자) {
-  console.error('사용: node scripts/원고점검.mjs <원고.md | 폴더>');
+// ── 실행 ────────────────────────────────────────────────
+const 대상 = process.argv[2];
+if (!대상 || !fs.existsSync(대상)) {
+  console.error(대상 ? `✗ 없는 경로입니다: ${대상}` : '쓰는 법: node scripts/원고점검.mjs posts/<원고>.md  (또는 posts/)');
   process.exit(1);
 }
-if (!fs.existsSync(인자)) {
-  console.error(`✗ 없는 경로입니다: ${인자}`);
+const 파일들 = fs.statSync(대상).isDirectory()
+  ? fs.readdirSync(대상).filter((f) => f.endsWith('.md') && !/^(_|0_)/.test(f)).sort().map((f) => path.join(대상, f))
+  : [대상];
+// 검사할 원고가 없으면 통과가 아니다. 0 으로 끝내면 스킬이 「통과」 로 읽는다
+if (!파일들.length) {
+  console.error(`✗ ${대상} 에 점검할 원고가 없습니다. /원고 로 먼저 씁니다. (_ 와 0_ 으로 시작하는 파일은 안내문이라 뺍니다)`);
   process.exit(1);
 }
 
-const 할일 = fs.statSync(인자).isDirectory()
-  ? fs.readdirSync(인자)
-      .filter((f) => f.endsWith('.md') && !f.startsWith('_') && !f.startsWith('0_'))
-      .sort().map((f) => path.join(인자, f))
-  : [인자];
-
-// 🚨 검사할 게 없으면 "통과" 가 아니다. 조용히 0 으로 끝내면
-//    스킬이 「검사 통과」로 잘못 받아들인다. (2026-12-06 윈도우 검사에서 드러남)
-if (할일.length === 0) {
-  console.error(`\n✗ ${인자} 안에 검사할 원고(.md)가 없습니다.\n`);
-  console.error('   먼저 /원고 로 원고를 쓰세요.');
-  console.error('   (_ 과 0_ 으로 시작하는 파일은 안내문이라 검사에서 뺍니다)');
-  process.exit(1);
-}
-
-const 기준 = 기준읽기();
-let 전부통과 = true;
-
-for (const f of 할일) {
-  const r = 검사(f, 기준);
-  console.log(`\n📄 ${path.basename(f)}\n`);
-  for (const x of r.통과) console.log(`  ✅ ${x}`);
-  for (const x of r.실패) console.log(`  ✗  ${x}`);
-  for (const x of r.확인) console.log(`\n  ⚠  ${x}`);
-  console.log('\n' + '─'.repeat(46));
-  if (r.실패.length === 0) {
-    console.log(`✅ 기계 검사 통과${r.확인.length ? ` (확인 ${r.확인.length}개)` : ''}`);
-  } else {
-    전부통과 = false;
-    console.log(`✗ ${r.실패.length}곳 고쳐야 합니다`);
+const 기준 = 기준만들기();
+let 실패한글 = 0;
+for (const f of 파일들) {
+  const r = 원고읽기(f);
+  const 결과 = 검사표.map(([이름, 재기, 등급]) => ({ 이름, 등급, ...재기(r, 기준) }));
+  const 실패 = 결과.filter((x) => !x.됨 && x.등급 === '꼭');
+  const 살펴봄 = 결과.filter((x) => !x.됨 && x.등급 === '봄');
+  console.log(`\n📝 ${path.basename(f)}   (기준: ${기준.출처})\n`);
+  for (const x of 결과) {
+    const 표 = x.됨 ? '✅' : x.등급 === '꼭' ? '✗ ' : '⚠ ';
+    console.log(`  ${표} ${x.이름.padEnd(8, '　')} ${x.값}${x.됨 ? '' : `   → ${x.바람}`}`);
   }
-  console.log('   숫자로 못 재는 것 (사람이 봄):');
-  console.log('   · 경험 섹션이 진짜 내가 겪은 것인가 (일반론이면 ✗)');
-  console.log('   · 입으로 읽어 보면 걸리는 문장');
-  console.log('   · 지난 글과 첫 문장이 같지 않은가');
-  console.log('   · 과장 — 「완전 자동」 「누구나」 같은 말');
+  console.log(`\n  ${실패.length ? `✗ ${실패.length}곳을 고친 뒤 저장합니다` : '✅ 숫자 점검 통과'}${살펴봄.length ? ` · ⚠ ${살펴봄.length}곳은 보고 판단` : ''}`);
+  console.log('  사람이 볼 것: 경험이 진짜 내 것인가 · 소리 내 읽어 걸리는 문장 · 지난 글과 같은 첫 문장 · 「완전 자동」 「누구나」 같은 과장');
+  if (실패.length) 실패한글 += 1;
 }
-
 console.log();
-process.exit(전부통과 ? 0 : 1);
+process.exit(실패한글 ? 1 : 0);
