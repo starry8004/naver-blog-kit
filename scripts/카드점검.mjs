@@ -16,7 +16,7 @@
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { 칸, 자르기 } from './_공통.mjs';
+import { 칸, 자르기, 그림크기 } from './_공통.mjs';
 
 const 기준너비 = 936;
 const 기준높이 = 1170;
@@ -25,29 +25,8 @@ const 기준높이 = 1170;
 const JPG최소 = 40 * 1024;
 const JPG최대 = 160 * 1024;
 
-// ── 크기 읽기 (라이브러리 없이) ──────────────────────────
-function 크기읽기(파일) {
-  const b = fs.readFileSync(파일);
-
-  // PNG: 8바이트 서명 + IHDR. 너비는 16, 높이는 20 바이트에 있다
-  if (b.length > 24 && b[0] === 0x89 && b.toString('ascii', 1, 4) === 'PNG')
-    return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
-
-  // JPEG: 마커를 따라가며 SOF 를 찾는다
-  if (b.length > 4 && b[0] === 0xff && b[1] === 0xd8) {
-    let i = 2;
-    while (i < b.length - 9) {
-      if (b[i] !== 0xff) { i += 1; continue; }
-      const m = b[i + 1];
-      if (m === 0xd8 || m === 0x01 || (m >= 0xd0 && m <= 0xd7)) { i += 2; continue; }
-      const len = b.readUInt16BE(i + 2);
-      const SOF = [0xc0,0xc1,0xc2,0xc3,0xc5,0xc6,0xc7,0xc9,0xca,0xcb,0xcd,0xce,0xcf];
-      if (SOF.includes(m)) return { h: b.readUInt16BE(i + 5), w: b.readUInt16BE(i + 7) };
-      i += 2 + len;
-    }
-  }
-  return null;
-}
+// 크기 읽기는 _공통.mjs 의 그림크기 (썸네일점검.mjs 도 같이 쓴다)
+const 크기읽기 = 그림크기;
 
 // ── 실행 ─────────────────────────────────────────────────
 const 입력 = process.argv[2];

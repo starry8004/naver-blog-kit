@@ -63,6 +63,12 @@ function 갈아끼우기(css, 이름) {
     + css.trim().replace(/^\/\* 테마이름:.*$/m, `/* 테마이름: ${이름} */`)
     + `\n/* 테마-끝 */`;
   fs.writeFileSync(템플릿, s.replace(자리, 블록));
+  // 썸네일틀도 같은 색·글꼴을 쓴다
+  const 썸네일틀 = path.join(path.dirname(템플릿), '썸네일틀.html');
+  if (fs.existsSync(썸네일틀)) {
+    const t = fs.readFileSync(썸네일틀, 'utf8');
+    if (자리.test(t)) fs.writeFileSync(썸네일틀, t.replace(자리, 블록));
+  }
 }
 
 const 목록 = 테마읽기();

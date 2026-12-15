@@ -114,6 +114,34 @@ export function 한장찍기(브라우저, html파일, png파일, 크기 = 카�
   return 크기;
 }
 
+// ── 화면을 그린 뒤 DOM 을 읽는다 ────────────────────────
+// 그림 대신 글자 위치·크기를 숫자로 받고 싶을 때 쓴다 (썸네일점검.mjs).
+// 받은 HTML 에 스크립트를 덧붙여 재고, 결과를 <pre id="__잰값"> 에 적게 한 뒤 --dump-dom 으로 읽는다.
+export function 재기(브라우저, html파일, 잴스크립트, 크기 = 카드크기(html파일)) {
+  const 빈프로필 = fs.mkdtempSync(path.join(os.tmpdir(), 'kit-measure-'));
+  const 임시 = path.join(path.dirname(path.resolve(html파일)), `_재기_${process.pid}.html`);
+  try {
+    const 원본 = fs.readFileSync(html파일, 'utf8');
+    const 붙일것 = `<script>window.addEventListener('load',()=>document.fonts.ready.then(()=>setTimeout(()=>{const r=(${잴스크립트})();`
+      + `const p=document.createElement('pre');p.id='__잰값';p.textContent=JSON.stringify(r);document.body.appendChild(p);},300)));</script>`;   // 글꼴을 다 받은 뒤에 잰다
+    fs.writeFileSync(임시, 원본.includes('</body>') ? 원본.replace('</body>', `${붙일것}</body>`) : 원본 + 붙일것);
+    const 결과 = spawnSync(브라우저, [
+      '--headless=new', `--user-data-dir=${빈프로필}`, '--no-first-run', '--no-default-browser-check',
+      '--disable-gpu', '--hide-scrollbars', '--force-device-scale-factor=1',
+      `--window-size=${크기.너비},${크기.높이}`, '--virtual-time-budget=5000', '--dump-dom',
+      pathToFileURL(임시).href,
+    ], { encoding: 'utf8', timeout: 60_000, maxBuffer: 32 * 1024 * 1024 });
+    if (결과.error) throw 결과.error;
+    const m = String(결과.stdout).match(/<pre id="__잰값">([\s\S]*?)<\/pre>/);
+    if (!m) throw new Error('잰 값을 못 받았습니다');
+    const 풀기 = m[1].replace(/&lt;/g, '<').replace(/&gt;/g, '>').replace(/&quot;/g, '"').replace(/&amp;/g, '&');
+    return JSON.parse(풀기);
+  } finally {
+    fs.rmSync(빈프로필, { recursive: true, force: true });
+    fs.rmSync(임시, { force: true });
+  }
+}
+
 // 예전 이름으로 부르는 스크립트를 위해 남겨 둔다
 export const 크롬찾기 = 브라우저찾기;
 export const 찍기 = (브라우저, html, png, w, h) =>
@@ -125,7 +153,7 @@ function 찍을목록(입력, 출력) {
     return [{ html: 입력, png: 출력 || 입력.replace(/\.html?$/i, '.png') }];
   }
   return fs.readdirSync(입력)
-    .filter((f) => /\.html?$/i.test(f) && !/^(카드틀|_)/.test(f))   // 틀과 _로 시작하는 파일은 건너뜀
+    .filter((f) => /\.html?$/i.test(f) && !/^(카드틀|썸네일틀|_)/.test(f))   // 틀과 _로 시작하는 파일은 건너뜀
     .sort()
     .map((f) => ({ html: path.join(입력, f), png: path.join(입력, f.replace(/\.html?$/i, '.png')) }));
 }
@@ -143,7 +171,7 @@ function 실행() {
 
   const 목록 = 찍을목록(입력, 출력);
   if (목록.length === 0) {
-    console.log(`찍을 카드가 없습니다: ${입력}  (카드틀.html 과 _ 로 시작하는 파일은 건너뜁니다)`);
+    console.log(`찍을 카드가 없습니다: ${입력}  (카드틀·썸네일틀과 _ 로 시작하는 파일은 건너뜁니다)`);
     return 0;
   }
 

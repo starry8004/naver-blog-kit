@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>썸네일</title>
+<!--
+  썸네일 = 글의 첫 이미지(대표 이미지). 검색 결과에 작게 뜨는 그 그림입니다.
+  규칙은 규칙/썸네일.md. 다 만들면:  node scripts/썸네일점검.mjs 이미지/01_썸네일.html
+
+  🚨 네이버 검색은 이 그림의 「가운데 정사각형」만 보여줍니다 (2026-12-15 실측).
+     936×1170 이면 위아래 195px 씩, 양옆 78px 씩 잘립니다.
+     → 읽혀야 하는 건 전부 .안전 칸(가운데 780×780) 안에 넣습니다.
+     → .안전 칸의 오른쪽 아래는 비웁니다. 거기에 사진 장수(11, 20 같은 숫자)가 덮입니다.
+     → 위·아래 띠(.윗띠 .아랫띠)는 잘려도 되는 것만. 본문에서 크게 볼 때만 보입니다.
+-->
+<style>
+/* 테마-시작  ↓↓↓ 이 사이는 scripts/테마선택.mjs 가 갈아끼웁니다 ↓↓↓ */
+/* 테마이름: 먹지 */
+/* 어울리는 곳: IT·AI·개발. 터미널 화면과 같이 놓아도 안 튄다 */
+:root{
+  --바탕:#14161A; --글자:#F2F3F5; --강조:#FFC53D; --연한:#22252B; --흐린:#7E8691;
+  --모서리:14px; --밑줄폭:110px; --밑줄굵기:7px;
+  --글꼴:-apple-system,'Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif;
+}
+/* 먹지는 이미 어둡다. 반전은 반대로 밝게 간다 */
+body.반전{ --바탕:#F2F3F5; --글자:#14161A; --연한:#E3E5E9; --흐린:#6B7280; --강조:#B45309; }
+/* 테마-끝 */
+
+/* ── 썸네일 뼈대. 컨셉은 색·글꼴만 정하고 배치는 여기가 정한다 ── */
+*{margin:0;padding:0;box-sizing:border-box}
+html body.썸네일{
+  width:936px !important; height:1170px !important; padding:0 !important; position:relative; overflow:hidden;
+  background-color:var(--바탕); color:var(--글자); font-family:var(--제목글꼴, var(--글꼴)); text-align:left !important;
+  -webkit-font-smoothing:antialiased; word-break:keep-all; overflow-wrap:break-word;
+}
+/* 컨셉이 body 에 그리는 장식(창 머리·톱니 등)은 썸네일에서 끈다. 작게 보면 잡음이다 */
+html body.썸네일::before, html body.썸네일::after{ display:none !important }
+
+/* 사진을 깔 때:  <body class="썸네일 사진" style="--사진:url('사진.jpg')"> */
+.사진깔기{ display:none }
+body.사진 .사진깔기{ display:block; position:absolute; inset:0; background:var(--사진) center/cover no-repeat }
+body.사진 .사진깔기::after{ content:''; position:absolute; inset:0;
+  background:linear-gradient(180deg, rgba(0,0,0,.25) 0%, rgba(0,0,0,.55) 55%, rgba(0,0,0,.8) 100%) }
+body.사진{ --글자:#FFFFFF }
+
+/* 잘려도 되는 띠 */
+.윗띠, .아랫띠{ position:absolute; left:78px; right:78px; display:flex; align-items:center; justify-content:space-between;
+  font-family:var(--글꼴); font-size:30px; font-weight:700; color:var(--흐린) }
+body.사진 .윗띠, body.사진 .아랫띠{ color:rgba(255,255,255,.75) }
+.윗띠{ top:70px } .아랫띠{ bottom:70px }
+
+/* ⭐ 보여야 하는 것은 전부 여기 */
+.안전{ position:absolute; left:78px; top:195px; width:780px; height:780px;
+  display:flex; flex-direction:column; justify-content:flex-start; gap:22px; padding:4px 6px 0 }
+/* 위에서부터 채운다. 아래(특히 오른쪽 아래)가 비어야 사진 장수 숫자에 안 덮인다 */
+
+.꼬리표{ align-self:flex-start; font-family:var(--글꼴); font-size:58px; font-weight:900; line-height:1;
+  padding:16px 26px; border-radius:14px; background:var(--강조); color:var(--바탕) }
+body.사진 .꼬리표{ color:#111 }
+
+/* 큰 글: 두 줄까지, 한 줄 8자 안팎. 작게 줄여도 읽혀야 한다 */
+.큰글{ font-size:132px; font-weight:900; line-height:1.08; letter-spacing:-4px; text-wrap:balance }
+.큰글 b{ color:var(--강조); font-weight:900 }
+body.사진 .큰글{ paint-order:stroke fill; -webkit-text-stroke:10px rgba(0,0,0,.55) }
+
+/* 숫자 하나 (결과·가격·시간). 있으면 제일 먼저 눈에 들어온다 */
+.숫자{ font-size:150px; font-weight:900; line-height:1; letter-spacing:-5px; color:var(--강조);
+  font-variant-numeric:tabular-nums }
+body.사진 .숫자{ paint-order:stroke fill; -webkit-text-stroke:10px rgba(0,0,0,.55) }
+
+/* 작은 글: 큰 글을 받쳐 주는 한 줄. 작게 보면 안 읽힐 수 있다 → 없어도 뜻이 통하게 */
+.작은글{ font-family:var(--글꼴); font-size:52px; font-weight:800; line-height:1.25; max-width:560px }
+
+/* 오른쪽 아래(사진 장수가 덮는 곳)에 글이 내려가지 않게 */
+.안전::after{ content:''; position:absolute; right:0; bottom:0; width:240px; height:190px }
+</style>
+</head>
+
+<!-- 사진을 깔려면:  <body class="썸네일 사진" style="--사진:url('사진.jpg')"> -->
+<body class="썸네일">
+  <div class="사진깔기"></div>
+
+  <div class="윗띠"><span>시리즈 이름</span><span>01</span></div>
+
+  <div class="안전">
+    <div class="꼬리표">직접 재봄</div>
+    <div class="큰글">설치 용량<br><b>실제로는</b></div>
+    <div class="숫자">364MB</div>
+  </div>
+
+  <div class="아랫띠"><span>블로그 이름</span><span></span></div>
+</body>
+</html>
