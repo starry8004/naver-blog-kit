@@ -192,7 +192,7 @@ Write-Host ""
 Write-Host "      cd `"$KIT`""
 Write-Host "      claude"
 Write-Host ""
-Write-Host "  클로드가 뜨면  /맞춤설정  이라고 치세요."
+Write-Host "  클로드가 뜨면  /첫설정  이라고 치세요."
 Write-Host ""
 # 입력을 받을 수 없는 창에서는 입력 대기가 예외를 던진다. 그래도 설치는 끝났다.
 try { Read-Host "엔터를 누르면 끝납니다" | Out-Null } catch { }

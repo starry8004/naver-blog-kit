@@ -1,0 +1,21 @@
+/* 테마이름: 숫자판 */
+/* 어울리는 곳: 측정 결과 하나, 걸린 시간, 줄어든 비율. 숫자가 주인공인 카드 */
+/* 분위기: 큰 숫자가 위를 다 차지하고 글은 아래에 작게 */
+/* 글꼴: 숫자·제목 가석 · 본문 프리텐다드 (OFL, 인터넷에서 불러옴) */
+@import url("https://fonts.googleapis.com/css2?family=Gasoek+One&display=block");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+:root{ --바탕:#FFF4E8; --글자:#1A1410; --강조:#F0520A; --연한:#FFE2C7; --흐린:#6E5D50;
+  --제목글꼴:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --글꼴:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --보조글꼴:'Gasoek One','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; }
+:root body.반전{ --바탕:#1A1410; --글자:#FFF4E8; --강조:#FF8A4C; --연한:#33281F; --흐린:#C9B8A8; }
+:root body{ padding:64px 64px 60px }
+:root .본문{ display:contents }
+:root .박스{ order:-1; background:none; border-radius:0; padding:0 0 26px; margin-bottom:34px; border-bottom:6px solid var(--글자); font-size:40px }
+:root .박스 .작은{ font-size:28px; font-weight:700; color:var(--흐린); margin:0 0 6px; letter-spacing:1px }
+:root .큰숫자{ font-family:var(--보조글꼴); font-weight:400; font-size:196px; line-height:1.05; letter-spacing:-6px; color:var(--강조) }
+:root .번호{ order:-2; font-size:24px; color:var(--흐린); margin-bottom:10px }
+:root .번호::before{ content:'RESULT · ' }
+:root .제목{ font-size:58px; font-weight:800; line-height:1.28; letter-spacing:-1.5px }
+:root .밑줄{ display:none }
+:root .줄{ margin-top:26px; font-size:33px; line-height:1.55; letter-spacing:-.6px }
+:root .줄 .점{ width:28px; height:4px; border-radius:0; margin-top:24px }
+:root .바닥{ border-top:2px solid var(--연한) }

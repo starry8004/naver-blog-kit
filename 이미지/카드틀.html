@@ -24,17 +24,19 @@ body{
   font-family:var(--글꼴);
   display:flex; flex-direction:column;
   -webkit-font-smoothing:antialiased;
+  word-break:keep-all; overflow-wrap:break-word;   /* 한글을 낱말 중간에서 자르지 않는다 */
 }
 
 /* 반전 카드는 <body class="반전"> 으로 씁니다. 글 한 편에 한 장 넣습니다. */
 
 .번호{ font-size:26px; font-weight:700; color:var(--흐린); letter-spacing:2px; margin-bottom:26px }
-.제목{ font-size:66px; font-weight:800; line-height:1.24; letter-spacing:-1.5px }
+.제목{ font-family:var(--제목글꼴, var(--글꼴)); font-size:66px; font-weight:800; line-height:1.24; letter-spacing:-1.5px 
+       text-wrap:balance }   /* 줄 길이를 고르게. 한 글자만 다음 줄로 넘어가지 않게 */
 .제목 b{ color:var(--강조) }
 .밑줄{ width:var(--밑줄폭); height:var(--밑줄굵기); background:var(--강조);
        margin:34px 0 44px; border-radius:calc(var(--밑줄굵기) / 2) }
 
-.본문{ flex:1; display:flex; flex-direction:column; gap:26px;
+.본문{ flex:1; display:flex; flex-direction:column; gap:26px; text-wrap:pretty;
        font-size:36px; line-height:1.56; letter-spacing:-0.6px }
 .본문 b{ color:var(--강조); font-weight:700 }
 
@@ -46,8 +48,16 @@ body{
        font-size:34px; line-height:1.5 }
 .박스 .작은{ font-size:27px; color:var(--흐린); margin-bottom:12px }
 
-.큰숫자{ font-size:128px; font-weight:800; color:var(--강조); line-height:1;
-         letter-spacing:-4px }
+.큰숫자{ font-family:var(--제목글꼴, var(--글꼴)); font-size:128px; font-weight:800; color:var(--강조); line-height:1;
+         letter-spacing:-4px; font-variant-numeric:tabular-nums }
+
+/* 컨셉이 모양을 입히는 칸. 테마만 쓸 때도 그대로 보인다 */
+.라벨{ display:inline-block; align-self:flex-start; font-size:24px; font-weight:700; letter-spacing:1px;
+       padding:8px 16px; border-radius:8px; background:var(--연한); color:var(--강조) }
+.칩{ display:inline-block; font-size:28px; font-weight:700; padding:10px 22px; border-radius:999px;
+     background:var(--연한); color:var(--글자) }
+.형광{ background:linear-gradient(transparent 58%, var(--형광, var(--연한)) 58%) }
+.출처{ font-size:26px; color:var(--흐린) }
 
 .바닥{ margin-top:auto; padding-top:34px; border-top:2px solid var(--연한);
        font-size:25px; color:var(--흐린); display:flex; justify-content:space-between }

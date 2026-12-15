@@ -48,7 +48,7 @@ const 할일 = 폴더인가
   : [입력];
 
 if (할일.length === 0) {
-  console.log(`${입력} 안에 .png 가 없습니다. 먼저 카드캡처를 돌리세요.`);
+  console.log(`${입력} 안에 .png 가 없습니다. 먼저 카드찍기를 돌리세요.`);
   process.exit(0);
 }
 
@@ -111,6 +111,6 @@ for (const png of 할일) {
 }
 
 console.log(`\n나온 곳: ${나올곳}/`);
-console.log(`다음:   node scripts/이미지검사.mjs ${바탕}`);
+console.log(`다음:   node scripts/카드점검.mjs ${바탕}`);
 if (실패) console.log('\n⚠ 안 된 게 있으면 그 파일 이름과 함께 알려주세요.');
 process.exit(실패 ? 1 : 0);

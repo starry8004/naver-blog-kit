@@ -5,36 +5,47 @@
 //          node scripts/테마선택.mjs 먹지          ← 그 테마로 갈아끼운다
 //          node scripts/테마선택.mjs --내색 "#1A3C8C" "#E8A33D"
 //                                                 ← 내 색 두 개로 테마를 만든다
+//          node scripts/테마선택.mjs --글꼴         ← 쓸 수 있는 글꼴 목록 (전부 OFL)
+//          node scripts/테마선택.mjs 잡지 --제목 송명 --본문 고운바탕
+//                                                 ← 컨셉을 고르면서 글꼴도 바꾼다
+//          node scripts/테마선택.mjs --제목 함렛    ← 지금 컨셉은 두고 글꼴만 바꾼다
 //
 //   무엇이 바뀌나:
-//     이미지/카드-템플릿.html 의 「테마-시작 … 테마-끝」 사이만 바뀝니다.
+//     이미지/카드틀.html 의 「테마-시작 … 테마-끝」 사이만 바뀝니다.
 //     글자 크기·카드 크기·배치는 안 건드립니다. 색과 모양만 바뀝니다.
 //
 //   ⚠️ 이미 찍어둔 PNG 는 안 바뀝니다. 테마를 바꾸면 카드를 다시 찍으세요.
 
 import fs from 'node:fs';
 import path from 'node:path';
-import { 크롬찾기, 찍기 } from './카드캡처.mjs';
+import { 크롬찾기, 찍기 } from './카드찍기.mjs';
 import { 칸 } from './_공통.mjs';
+import { 글꼴목록, 글꼴인자, 글꼴확인, 글꼴입히기, 지금글꼴 } from './_글꼴.mjs';
 
-const 템플릿 = ['이미지/카드-템플릿.html', '../이미지/카드-템플릿.html']
+const 템플릿 = ['이미지/카드틀.html', '../이미지/카드틀.html']
   .find((p) => fs.existsSync(p));
-if (!템플릿) { console.error('✗ 이미지/카드-템플릿.html 이 없습니다.'); process.exit(1); }
+if (!템플릿) { console.error('✗ 이미지/카드틀.html 이 없습니다.'); process.exit(1); }
 
 const 테마폴더 = path.join(path.dirname(템플릿), '테마');
 const 자리 = /\/\* 테마-시작[\s\S]*?\/\* 테마-끝 \*\//;
 
+// 테마 = 색만 바뀐다 (이미지/테마/)
+// 컨셉 = 글꼴·배치·장식까지 바뀐다 (이미지/컨셉/). 글에 맞는 컨셉은 컨셉추천.mjs 가 골라준다
+const 컨셉폴더 = path.join(path.dirname(템플릿), '컨셉');
+
 function 테마읽기() {
-  if (!fs.existsSync(테마폴더)) return [];
-  return fs.readdirSync(테마폴더).filter((f) => f.endsWith('.css')).sort().map((f) => {
-    const t = fs.readFileSync(path.join(테마폴더, f), 'utf8');
-    return {
-      이름: f.replace(/\.css$/, ''),
-      파일: path.join(테마폴더, f),
-      설명: ((t.match(/어울리는 곳:\s*(.+)/) || [])[1] ?? '').replace(/\*\/\s*$/, '').trim(),
-      내용: t,
-    };
-  });
+  const 읽기 = (폴더, 종류) => (fs.existsSync(폴더) ? fs.readdirSync(폴더) : [])
+    .filter((f) => f.endsWith('.css')).sort().map((f) => {
+      const t = fs.readFileSync(path.join(폴더, f), 'utf8');
+      return {
+        이름: f.replace(/\.css$/, ''),
+        종류,
+        파일: path.join(폴더, f),
+        설명: ((t.match(/어울리는 곳:\s*(.+)/) || [])[1] ?? '').replace(/\*\/\s*$/, '').trim(),
+        내용: t,
+      };
+    });
+  return [...읽기(컨셉폴더, '컨셉'), ...읽기(테마폴더, '테마')];
 }
 
 function 지금테마() {
@@ -45,7 +56,7 @@ function 지금테마() {
 function 갈아끼우기(css, 이름) {
   const s = fs.readFileSync(템플릿, 'utf8');
   if (!자리.test(s)) {
-    console.error('✗ 카드-템플릿.html 에 「테마-시작」 표시가 없습니다. 덮어쓰지 않았습니다.');
+    console.error('✗ 카드틀.html 에 「테마-시작」 표시가 없습니다. 덮어쓰지 않았습니다.');
     process.exit(1);
   }
   const 블록 = `/* 테마-시작  ↓↓↓ 이 사이는 scripts/테마선택.mjs 가 갈아끼웁니다 ↓↓↓ */\n`
@@ -56,6 +67,36 @@ function 갈아끼우기(css, 이름) {
 
 const 목록 = 테마읽기();
 const 인자 = process.argv.slice(2);
+const 글꼴들 = 글꼴목록(컨셉폴더);
+const 고른글꼴 = 글꼴인자(인자);
+{
+  const 잘못 = 글꼴확인(고른글꼴, 글꼴들);
+  if (잘못) { console.error(`✗ ${잘못}`); process.exit(1); }
+}
+
+// ── 글꼴 목록 ────────────────────────────────────────────
+if (인자[0] === '--글꼴') {
+  const 지금 = 지금글꼴(fs.readFileSync(템플릿, 'utf8'));
+  console.log(`\n🔤 카드 글꼴 ${글꼴들.length}종 — 전부 OFL(상업용 무료, 출처 표시 불필요). 찍을 때 인터넷에서 불러옵니다\n`);
+  console.log(칸('이름', 12) + 칸('쓰임', 12) + '느낌');
+  console.log('─'.repeat(60));
+  for (const g of 글꼴들) console.log(`${칸(g.이름, 12)}${칸(g.쓰임, 12)}${g.느낌}`);
+  if (Object.keys(지금).length) console.log(`\n지금 얹힌 글꼴: ${Object.entries(지금).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
+  console.log('\n바꾸려면:  node scripts/테마선택.mjs <컨셉> --제목 <이름> --본문 <이름> --보조 <이름>');
+  console.log('견줘 보려면:  node scripts/컨셉추천.mjs posts/<원고>.md --글꼴보기 <컨셉>\n');
+  process.exit(0);
+}
+
+// ── 지금 컨셉은 두고 글꼴만 ──────────────────────────────
+if ((!인자[0] || 인자[0].startsWith('--')) && Object.keys(고른글꼴).length) {
+  const 지금것 = 목록.find((x) => x.이름 === 지금테마());
+  if (!지금것) { console.error('✗ 지금 테마를 목록에서 못 찾았습니다. 컨셉 이름을 같이 적어 주세요.'); process.exit(1); }
+  const 합친것 = { ...지금글꼴(fs.readFileSync(템플릿, 'utf8')), ...고른글꼴 };
+  갈아끼우기(글꼴입히기(지금것.내용, 합친것, 글꼴들), 지금것.이름);
+  console.log(`\n✅ 「${지금것.이름}」 은 그대로, 글꼴만 바꿨습니다: ${Object.entries(합친것).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
+  console.log('   카드를 다시 찍으세요:  node scripts/카드찍기.mjs 이미지/');
+  process.exit(0);
+}
 
 // ── 내 색으로 테마 만들기 ────────────────────────────────
 if (인자[0] === '--내색') {
@@ -101,22 +142,25 @@ if (인자[0] && !인자[0].startsWith('--')) {
     console.error(`✗ 「${인자[0]}」 라는 테마가 없습니다. 있는 것: ${목록.map((x) => x.이름).join(' · ')}`);
     process.exit(1);
   }
-  갈아끼우기(고른것.내용, 고른것.이름);
+  갈아끼우기(글꼴입히기(고른것.내용, 고른글꼴, 글꼴들), 고른것.이름);
   console.log(`\n✅ 테마를 「${고른것.이름}」 로 바꿨습니다.  ${고른것.설명}`);
+  if (Object.keys(고른글꼴).length) console.log(`   글꼴: ${Object.entries(고른글꼴).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
   console.log('\n⚠️ 이미 찍어둔 PNG 는 안 바뀝니다. 카드를 다시 찍으세요.');
-  console.log('   node scripts/카드캡처.mjs 이미지/');
+  console.log('   node scripts/카드찍기.mjs 이미지/');
   console.log('\n⭐ CLAUDE.md 6번의 색도 같이 맞춰두면 글 쓸 때 헷갈리지 않습니다.');
   process.exit(0);
 }
 
 // ── 목록 + 미리보기 ──────────────────────────────────────
 console.log(`\n🎨 카드 테마 — 지금은 「${지금테마()}」\n`);
-console.log(칸('이름', 12) + '어울리는 곳');
-console.log('─'.repeat(56));
+console.log(칸('이름', 12) + 칸('종류', 6) + '어울리는 곳');
+console.log('─'.repeat(64));
 for (const t of 목록) {
   const 현재 = t.이름 === 지금테마() ? ' ←지금' : '';
-  console.log(`${칸(t.이름, 12)}${t.설명}${현재}`);
+  console.log(`${칸(t.이름, 12)}${칸(t.종류, 6)}${t.설명}${현재}`);
 }
+console.log('\n글에 맞는 컨셉을 고르려면:  node scripts/컨셉추천.mjs posts/<원고>.md');
+console.log('글꼴 목록:  node scripts/테마선택.mjs --글꼴');
 
 if (인자.includes('--목록')) {
   console.log(`\n바꾸려면:  node scripts/테마선택.mjs <이름>`);

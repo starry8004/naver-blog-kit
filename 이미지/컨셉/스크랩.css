@@ -1,0 +1,28 @@
+/* 테마이름: 스크랩 */
+/* 어울리는 곳: 일상, 써본 소감, 팁 모음, 가벼운 정리 */
+/* 분위기: 다이어리 콜라주. 마스킹테이프, 기울어진 메모지, 손글씨 */
+/* 글꼴: 제목 도현 · 본문 고운돋움 · 보조 나눔펜 (OFL, 인터넷에서 불러옴) */
+@import url("https://fonts.googleapis.com/css2?family=Do+Hyeon&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Gowun+Dodum&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Nanum+Pen+Script&display=block");
+:root{ --바탕:#EFE7DA; --글자:#2A2622; --강조:#D9480F; --연한:#FFF6C9; --흐린:#5C534A; --테이프:rgba(250,204,21,.6); --메모:#FFF6C9;
+  --제목글꼴:'Do Hyeon','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --글꼴:'Gowun Dodum','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --보조글꼴:'Nanum Pen Script',cursive; }
+:root body.반전{ --바탕:#2F3E36; --글자:#F5F0E6; --강조:#FFB38A; --연한:#3E5247; --흐린:#C9D3C9; --테이프:rgba(255,179,138,.55); }
+:root body{ background-image:radial-gradient(rgba(0,0,0,.05) 1.2px, transparent 1.4px); background-size:22px 22px; padding:84px 70px 64px }
+:root .번호{ align-self:flex-start; transform:rotate(-4deg); background:var(--테이프); color:var(--글자);
+  font-family:var(--보조글꼴); font-weight:400; font-size:44px; letter-spacing:1px; padding:2px 30px; margin-bottom:36px }
+:root .번호::before{ content:'메모 ' }
+:root .제목{ font-weight:400; font-size:80px; line-height:1.18; letter-spacing:-1px }
+:root .제목 b{ color:inherit; background:linear-gradient(transparent 55%, var(--테이프) 55%) }
+:root .밑줄{ width:200px; height:16px; border-radius:0; background:none; margin:22px 0 34px;
+  border-bottom:5px solid var(--강조); border-radius:0 0 50% 50% / 0 0 100% 100%; transform:rotate(-2deg) }
+:root .본문{ font-size:34px; gap:20px }
+:root .줄 .점{ width:24px; height:24px; background:none; border:4px solid var(--강조); border-radius:50% 45% 55% 40%; margin-top:13px }
+:root .박스{ align-self:center; width:88%; margin-top:16px; background:var(--메모); color:#2A2622; border-radius:2px;
+  transform:rotate(1.6deg); box-shadow:0 14px 24px rgba(0,0,0,.14); padding:40px 40px 34px; position:relative }
+:root .박스::before{ content:''; position:absolute; top:-18px; left:50%; width:150px; height:36px; margin-left:-75px;
+  background:var(--테이프); transform:rotate(-3deg) }
+:root .박스 .작은{ font-family:var(--보조글꼴); font-size:40px; color:#9A3412; margin-bottom:4px }
+:root .박스 b{ color:#C2410C }
+:root .큰숫자{ font-weight:400; font-size:124px; color:#C2410C }
+:root .바닥{ border-top:none; font-family:var(--보조글꼴); font-size:34px }

@@ -1,0 +1,32 @@
+/* 테마이름: 터미널 */
+/* 어울리는 곳: 설치, 명령어, 클로드 코드, 오류와 해결 */
+/* 분위기: 개발자 화면. 창 머리 점 세 개, 고정폭 글자, 초록 커서 */
+/* 글꼴: 제목 프리텐다드 · 보조 나눔코딩 (OFL, 인터넷에서 불러옴) */
+@import url("https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=block");
+@import url("https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css");
+:root{ --바탕:#0E1116; --글자:#E6EDF3; --강조:#3FB950; --연한:#1A2029; --흐린:#8B97A6; --보조:#79C0FF;
+  --제목글꼴:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --글꼴:'Pretendard','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --보조글꼴:'Nanum Gothic Coding',monospace; }
+:root body.반전{ --바탕:#F6F8FA; --글자:#1F2328; --강조:#1A7F37; --연한:#EAEEF2; --흐린:#59636E; --보조:#0969DA; }
+:root body{ position:relative; padding:150px 64px 64px }
+:root body::before{ content:''; position:absolute; left:0; right:0; top:0; height:84px; background:var(--연한);
+  border-bottom:1px solid rgba(127,127,127,.25) }
+:root body::after{ content:''; position:absolute; left:40px; top:32px; width:20px; height:20px; border-radius:50%;
+  background:#FF5F57; box-shadow:34px 0 0 #FEBC2E, 68px 0 0 #28C840 }
+:root .번호{ position:absolute; top:26px; left:0; right:0; text-align:center; margin:0;
+  font-family:var(--보조글꼴); font-weight:400; font-size:24px; letter-spacing:0; color:var(--흐린) }
+:root .번호::before{ content:'~/blog/카드-' }
+:root .번호::after{ content:'.sh' }
+:root .제목{ font-size:64px; font-weight:800; line-height:1.28 }
+:root .제목::before{ content:'$ '; font-family:var(--보조글꼴); color:var(--강조) }
+:root .밑줄{ display:none }
+:root .제목{ margin-bottom:46px }
+:root .제목::after{ content:''; display:inline-block; width:.42em; height:.9em; margin-left:10px; vertical-align:-8px; background:var(--강조) }
+:root .본문{ font-size:34px; gap:22px }
+:root .줄 .점{ width:auto; height:auto; background:none; margin:0; font-family:var(--보조글꼴); font-weight:700; color:var(--보조) }
+:root .줄 .점::before{ content:'>' }
+:root .박스{ background:var(--연한); border:1px solid rgba(127,127,127,.3); border-radius:12px; font-family:var(--보조글꼴) }
+:root .박스 .작은{ font-family:var(--보조글꼴); color:var(--흐린) }
+:root .박스 .작은::before{ content:'// ' }
+:root .큰숫자{ font-family:var(--보조글꼴); font-weight:700; font-size:112px; letter-spacing:-4px }
+:root .바닥{ border-top:1px dashed rgba(127,127,127,.4); font-family:var(--보조글꼴) }
+:root .바닥 span:first-child::before{ content:'✓ '; color:var(--강조) }

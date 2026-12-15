@@ -1,0 +1,26 @@
+/* 테마이름: 브루탈 */
+/* 어울리는 곳: 비교, 순위, 상품 소개, 이건 꼭 보라는 카드 */
+/* 분위기: 뉴브루탈리즘. 두꺼운 검은 테, 딱딱한 그림자, 형광 블록 */
+/* 글꼴: 제목 블랙한산스 · 본문 고딕A1 (OFL, 인터넷에서 불러옴) */
+@import url("https://fonts.googleapis.com/css2?family=Black+Han+Sans&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;700;800&display=block");
+:root{ --바탕:#F4EEFF; --글자:#0A0A0A; --강조:#E8431B; --연한:#C6F36B; --흐린:#3F3F46;
+  --제목글꼴:'Black Han Sans','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --글꼴:'Gothic A1','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --보조글꼴:'Gothic A1','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; }
+:root body.반전{ --바탕:#0A0A0A; --글자:#FFFFFF; --강조:#C6F36B; --연한:#FF5A36; --흐린:#D4D4D8; }
+:root body{ padding:72px 64px 64px }
+:root .번호{ align-self:flex-start; background:var(--글자); color:var(--바탕); font-family:var(--제목글꼴); font-weight:400;
+  font-size:34px; letter-spacing:0; padding:8px 22px; transform:rotate(-3deg); box-shadow:6px 6px 0 var(--강조) }
+:root .번호::before{ content:'#' }
+:root .제목{ font-weight:400; font-size:82px; line-height:1.14; letter-spacing:-1px }
+:root .제목 b{ color:var(--글자); background:var(--연한); padding:0 8px; box-shadow:5px 5px 0 var(--글자) }
+:root body.반전 .제목 b{ color:#0A0A0A }
+:root .밑줄{ display:none }
+:root .제목{ margin-bottom:48px }
+:root .본문{ font-size:33px; font-weight:700; gap:18px }
+:root .줄{ border:4px solid var(--글자); background:var(--바탕); padding:16px 22px; box-shadow:8px 8px 0 var(--글자); align-items:center }
+:root .줄 .점{ width:30px; height:30px; margin:0; border-radius:0; border:4px solid var(--글자); background:var(--강조) }
+:root .박스{ margin-top:12px; background:var(--강조); color:#0A0A0A; border:4px solid var(--글자); border-radius:0; box-shadow:12px 12px 0 var(--글자) }
+:root .박스 .작은{ color:#0A0A0A; font-weight:800 }
+:root .박스 b{ color:#0A0A0A }
+:root .큰숫자{ font-weight:400; color:#0A0A0A; font-size:132px }
+:root .바닥{ border-top:4px solid var(--글자); font-weight:800; color:var(--글자) }

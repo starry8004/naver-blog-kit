@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// 원고검사.mjs — 저장·발행 전에 원고를 숫자로 점검한다.
+// 원고점검.mjs — 저장·발행 전에 원고를 숫자로 점검한다.
 //
-//   사용:  node scripts/원고검사.mjs posts/261203_키워드.md
-//          node scripts/원고검사.mjs posts/            ← 폴더 안 .md 전부
+//   사용:  node scripts/원고점검.mjs posts/261203_키워드.md
+//          node scripts/원고점검.mjs posts/            ← 폴더 안 .md 전부
 //
 //   기준은 CLAUDE.md 7번 "글 규칙"에서 읽는다. 없으면 아래 기본값을 쓴다.
 //
@@ -135,11 +135,11 @@ function 검사(파일, 기준) {
     확인.push(`긴 줄 ${d.긴줄.length}개 (${d.긴줄.slice(0, 3).map((x) => x.n + '줄').join(', ')}) — 프롬프트·코드면 그대로 둔다`);
 
   // 말투 측정 여부
-  const 말투경로 = ['기준문서/말투.md', '../기준문서/말투.md'].find((p) => fs.existsSync(p));
+  const 말투경로 = ['규칙/말투수치.md', '../규칙/말투수치.md'].find((p) => fs.existsSync(p));
   if (말투경로) {
     const t = fs.readFileSync(말투경로, 'utf8');
     if (/아직 재지 않았|측정 전|채워지지 않/.test(t))
-      확인.push('말투를 아직 안 쟀다 — 말투표본/ 에 글 세 편을 넣고 /말투');
+      확인.push('말투를 아직 안 쟀다 — 내글표본/ 에 글 세 편을 넣고 /말투재기');
   }
 
   return { 파일, 통과, 실패, 확인, d };
@@ -148,7 +148,7 @@ function 검사(파일, 기준) {
 // ── 실행 ─────────────────────────────────────────────────
 const 인자 = process.argv[2];
 if (!인자) {
-  console.error('사용: node scripts/원고검사.mjs <원고.md | 폴더>');
+  console.error('사용: node scripts/원고점검.mjs <원고.md | 폴더>');
   process.exit(1);
 }
 if (!fs.existsSync(인자)) {
@@ -166,7 +166,7 @@ const 할일 = fs.statSync(인자).isDirectory()
 //    스킬이 「검사 통과」로 잘못 받아들인다. (2026-12-06 윈도우 검사에서 드러남)
 if (할일.length === 0) {
   console.error(`\n✗ ${인자} 안에 검사할 원고(.md)가 없습니다.\n`);
-  console.error('   먼저 /blog 로 원고를 쓰세요.');
+  console.error('   먼저 /원고 로 원고를 쓰세요.');
   console.error('   (_ 과 0_ 으로 시작하는 파일은 안내문이라 검사에서 뺍니다)');
   process.exit(1);
 }
@@ -187,9 +187,9 @@ for (const f of 할일) {
     전부통과 = false;
     console.log(`✗ ${r.실패.length}곳 고쳐야 합니다`);
   }
-  console.log('   이제 사람 눈으로 볼 것:');
+  console.log('   숫자로 못 재는 것 (사람이 봄):');
   console.log('   · 경험 섹션이 진짜 내가 겪은 것인가 (일반론이면 ✗)');
-  console.log('   · 소리 내어 읽었을 때 어색한 곳');
+  console.log('   · 입으로 읽어 보면 걸리는 문장');
   console.log('   · 지난 글과 첫 문장이 같지 않은가');
   console.log('   · 과장 — 「완전 자동」 「누구나」 같은 말');
 }

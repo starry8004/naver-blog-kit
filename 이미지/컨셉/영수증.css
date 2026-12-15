@@ -1,0 +1,30 @@
+/* 테마이름: 영수증 */
+/* 어울리는 곳: 비용, 가격, 요금 비교, 들어간 시간과 돈 */
+/* 분위기: 계산대 영수증. 고정폭 숫자, 점선, 맨 밑 바코드 */
+/* 글꼴: 제목 고딕A1 · 본문 나눔코딩 (OFL, 인터넷에서 불러옴) */
+@import url("https://fonts.googleapis.com/css2?family=Gothic+A1:wght@500;800;900&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=block");
+:root{ --바탕:#FFFDF7; --글자:#1C1C1C; --강조:#C2410C; --연한:#F1ECE0; --흐린:#5F5A52; --종이밖:#D8D2C4;
+  --제목글꼴:'Gothic A1','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --글꼴:'Nanum Gothic Coding',monospace; --보조글꼴:'Nanum Gothic Coding',monospace; }
+:root body.반전{ --바탕:#1C1C1C; --글자:#FFFDF7; --강조:#FDBA74; --연한:#2E2E2E; --흐린:#BDB6A8; --종이밖:#8A8378; }
+:root body{ position:relative; padding:100px 84px 150px; text-align:center }
+:root body::before, :root body::after{ content:''; position:absolute; left:0; right:0; height:26px;
+  background:linear-gradient(135deg, var(--종이밖) 50%, transparent 50%) 0 0/26px 26px,
+             linear-gradient(-135deg, var(--종이밖) 50%, transparent 50%) 0 0/26px 26px }
+:root body::before{ top:0 }
+:root body::after{ bottom:0; transform:scaleY(-1) }
+:root .번호{ font-family:var(--보조글꼴); font-weight:400; font-size:24px; letter-spacing:4px; color:var(--흐린) }
+:root .번호::before{ content:'NO. ' }
+:root .제목{ font-weight:900; font-size:62px; line-height:1.25; letter-spacing:-1.5px }
+:root .밑줄{ width:100%; height:0; border-top:3px dashed var(--글자); border-radius:0; background:none; margin:40px 0 }
+:root .본문{ font-size:31px; gap:18px; text-align:left; letter-spacing:-1px }
+:root .줄 .점{ width:auto; height:auto; background:none; margin:0; color:var(--흐린) }
+:root .줄 .점::before{ content:'-' }
+:root .박스{ margin-top:12px; background:none; border-radius:0; padding:28px 0; border-top:3px dashed var(--글자);
+  border-bottom:3px double var(--글자); display:flex; justify-content:space-between; align-items:baseline }
+:root .박스 .작은{ margin:0; font-size:28px; font-weight:700; color:var(--글자) }
+:root .박스 .작은::after{ content:' 합계' }
+:root .큰숫자{ font-family:var(--보조글꼴); font-weight:700; font-size:92px; letter-spacing:-4px }
+:root .바닥{ border-top:none; flex-direction:column; align-items:center; gap:8px; font-family:var(--보조글꼴); font-size:22px; position:relative }
+:root .바닥::before{ content:''; display:block; width:360px; height:64px; margin-bottom:10px;
+  background:repeating-linear-gradient(90deg, var(--글자) 0 3px, transparent 3px 6px, var(--글자) 6px 11px, transparent 11px 14px, var(--글자) 14px 15px, transparent 15px 19px) }

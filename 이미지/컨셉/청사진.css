@@ -1,0 +1,27 @@
+/* 테마이름: 청사진 */
+/* 어울리는 곳: 구조 설명, 설정 순서, 시스템이 어떻게 돌아가나 */
+/* 분위기: 설계 도면. 파란 바탕 모눈, 치수선, 도면 번호 */
+/* 글꼴: 제목 IBM플렉스 · 보조 나눔코딩 (OFL, 인터넷에서 불러옴) */
+@import url("https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+KR:wght@400;600;700&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Nanum+Gothic+Coding:wght@400;700&display=block");
+:root{ --바탕:#0F3B6E; --글자:#F2F6FC; --강조:#FFD166; --연한:#164B86; --흐린:#A9C1E0; --선:rgba(255,255,255,.09);
+  --제목글꼴:'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --글꼴:'IBM Plex Sans KR','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --보조글꼴:'Nanum Gothic Coding',monospace; }
+:root body.반전{ --바탕:#F2F6FC; --글자:#0F3B6E; --강조:#B45309; --연한:#DCE7F5; --흐린:#3F5F86; --선:rgba(15,59,110,.08); }
+:root body{ position:relative; padding:96px 76px 72px;
+  background-image:linear-gradient(var(--선) 2px, transparent 2px), linear-gradient(90deg, var(--선) 2px, transparent 2px),
+    linear-gradient(var(--선) 1px, transparent 1px), linear-gradient(90deg, var(--선) 1px, transparent 1px);
+  background-size:120px 120px, 120px 120px, 24px 24px, 24px 24px }
+:root body::before{ content:''; position:absolute; inset:28px; border:2px solid var(--흐린); pointer-events:none }
+:root .번호{ font-family:var(--보조글꼴); font-weight:700; font-size:24px; color:var(--강조); letter-spacing:3px }
+:root .번호::before{ content:'FIG. ' }
+:root .제목{ font-weight:700; font-size:66px; letter-spacing:-1px }
+:root .밑줄{ position:relative; width:100%; height:2px; border-radius:0; background:var(--흐린); margin:44px 0 }
+:root .밑줄::before, :root .밑줄::after{ content:''; position:absolute; top:-12px; width:2px; height:26px; background:var(--흐린) }
+:root .밑줄::before{ left:0 } :root .밑줄::after{ right:0 }
+:root .본문{ font-size:33px }
+:root .줄 .점{ width:18px; height:18px; background:none; border:3px solid var(--강조); border-radius:0; transform:rotate(45deg); margin-top:16px }
+:root .박스{ background:transparent; border:2px dashed var(--강조); border-radius:0; position:relative }
+:root .박스 .작은{ font-family:var(--보조글꼴); color:var(--강조); letter-spacing:2px }
+:root .박스 .작은::before{ content:'[측정] ' }
+:root .큰숫자{ font-weight:700; color:var(--글자) }
+:root .바닥{ border-top:2px solid var(--흐린); font-family:var(--보조글꼴); font-size:22px; letter-spacing:1px }

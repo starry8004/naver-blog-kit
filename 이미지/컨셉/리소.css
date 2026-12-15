@@ -1,0 +1,26 @@
+/* 테마이름: 리소 */
+/* 어울리는 곳: 추천, 가벼운 소개, 이벤트, 재미있는 발견 */
+/* 분위기: 리소그래프 인쇄물. 분홍·파랑 두 색이 살짝 어긋나 찍힌 느낌, 망점 */
+/* 글꼴: 제목 베이글 · 본문 아스타산스 (OFL, 인터넷에서 불러옴) */
+@import url("https://fonts.googleapis.com/css2?family=Bagel+Fat+One&display=block");
+@import url("https://fonts.googleapis.com/css2?family=Asta+Sans:wght@400;600;800&display=block");
+:root{ --바탕:#F7F1E5; --글자:#1D3F9E; --강조:#E4278E; --연한:#FFD6EA; --흐린:#46598F;
+  --제목글꼴:'Bagel Fat One','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --글꼴:'Asta Sans','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; --보조글꼴:'Asta Sans','Apple SD Gothic Neo','Noto Sans KR','맑은 고딕',sans-serif; }
+:root body.반전{ --바탕:#1D3F9E; --글자:#F7F1E5; --강조:#FF8CC6; --연한:#2E52B8; --흐린:#C9D4F5; }
+:root body{ position:relative; overflow:hidden; padding:80px 66px 64px }
+:root body::before{ content:''; position:absolute; right:-170px; top:-170px; width:560px; height:560px; border-radius:50%;
+  background:radial-gradient(var(--강조) 32%, transparent 34%) 0 0/22px 22px; opacity:.4 }
+:root .번호{ position:relative; align-self:flex-start; font-family:var(--제목글꼴); font-weight:400; font-size:40px; letter-spacing:0;
+  color:var(--바탕); background:var(--강조); padding:4px 24px 8px; border-radius:999px; transform:rotate(-6deg) }
+:root .제목{ position:relative; font-weight:400; font-size:84px; line-height:1.16; letter-spacing:-1px; text-shadow:6px 5px 0 var(--연한) }
+:root .제목 b{ color:var(--강조) }
+:root .밑줄{ width:100%; height:14px; border-radius:0; margin:38px 0;
+  background:radial-gradient(var(--강조) 40%, transparent 44%) 0 0/14px 14px }
+:root .본문{ font-size:34px; font-weight:600 }
+:root .줄 .점{ width:22px; height:22px; background:var(--강조); box-shadow:4px 3px 0 var(--글자); margin-top:14px }
+:root .박스{ background:var(--글자); color:var(--바탕); border-radius:40px 40px 40px 6px; position:relative;
+  background-image:radial-gradient(rgba(255,255,255,.12) 30%, transparent 34%); background-size:16px 16px }
+:root .박스 .작은{ color:var(--연한); font-weight:800 }
+:root .박스 b{ color:var(--연한) }
+:root .큰숫자{ font-weight:400; color:var(--연한); text-shadow:6px 5px 0 var(--강조) }
+:root .바닥{ border-top:none; font-weight:800 }

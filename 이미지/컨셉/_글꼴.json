@@ -1,0 +1,24 @@
+{
+  "설명": "카드에 쓰는 글꼴 목록. 전부 SIL 오픈 폰트 라이선스(OFL 1.1)라 상업용 블로그에 써도 되고, 출처 표시도 필요 없다. 파일을 키트에 넣지 않고 찍을 때 인터넷에서 불러온다. 2026-12-15 에 주소가 열리는지 하나씩 확인했다.",
+  "글꼴": [
+    { "이름": "프리텐다드", "family": "Pretendard", "주소": "https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/static/pretendard.min.css", "쓰임": "제목 본문", "느낌": "깔끔한 기본 고딕", "출처": "github.com/orioncactus/pretendard" },
+    { "이름": "노토산스", "family": "Noto Sans KR", "구글": "Noto+Sans+KR:wght@400;500;700;900", "쓰임": "제목 본문", "느낌": "가장 무난한 고딕", "출처": "fonts.google.com" },
+    { "이름": "고딕A1", "family": "Gothic A1", "구글": "Gothic+A1:wght@400;600;800;900", "쓰임": "제목 본문", "느낌": "또렷하고 단단한 고딕", "출처": "fonts.google.com" },
+    { "이름": "아스타산스", "family": "Asta Sans", "구글": "Asta+Sans:wght@400;600;800", "쓰임": "제목 본문", "느낌": "둥글고 현대적인 고딕", "출처": "fonts.google.com" },
+    { "이름": "IBM플렉스", "family": "IBM Plex Sans KR", "구글": "IBM+Plex+Sans+KR:wght@400;600;700", "쓰임": "제목 본문", "느낌": "기술 문서 같은 고딕", "출처": "fonts.google.com" },
+    { "이름": "고운돋움", "family": "Gowun Dodum", "구글": "Gowun+Dodum", "쓰임": "본문", "느낌": "부드러운 손맛 고딕", "출처": "fonts.google.com" },
+    { "이름": "함렛", "family": "Hahmlet", "구글": "Hahmlet:wght@400;600;800;900", "쓰임": "제목 본문", "느낌": "잡지 같은 현대 명조", "출처": "fonts.google.com" },
+    { "이름": "노토세리프", "family": "Noto Serif KR", "구글": "Noto+Serif+KR:wght@400;600;900", "쓰임": "제목 본문", "느낌": "반듯한 명조", "출처": "fonts.google.com" },
+    { "이름": "고운바탕", "family": "Gowun Batang", "구글": "Gowun+Batang:wght@400;700", "쓰임": "제목 본문", "느낌": "따뜻한 바탕체", "출처": "fonts.google.com" },
+    { "이름": "송명", "family": "Song Myung", "구글": "Song+Myung", "쓰임": "제목", "느낌": "옛 신문 명조", "출처": "fonts.google.com" },
+    { "이름": "블랙한산스", "family": "Black Han Sans", "구글": "Black+Han+Sans", "쓰임": "제목", "느낌": "아주 굵은 포스터 고딕", "출처": "fonts.google.com" },
+    { "이름": "도현", "family": "Do Hyeon", "구글": "Do+Hyeon", "쓰임": "제목", "느낌": "좁고 힘 있는 고딕", "출처": "fonts.google.com" },
+    { "이름": "가석", "family": "Gasoek One", "구글": "Gasoek+One", "쓰임": "제목", "느낌": "덩어리감 있는 디스플레이", "출처": "fonts.google.com" },
+    { "이름": "베이글", "family": "Bagel Fat One", "구글": "Bagel+Fat+One", "쓰임": "제목", "느낌": "통통하고 귀여운", "출처": "fonts.google.com" },
+    { "이름": "주아", "family": "Jua", "구글": "Jua", "쓰임": "제목", "느낌": "둥글고 친근한", "출처": "fonts.google.com" },
+    { "이름": "오르빗", "family": "Orbit", "구글": "Orbit", "쓰임": "제목 보조", "느낌": "기계 같은 가는 고딕", "출처": "fonts.google.com" },
+    { "이름": "나눔코딩", "family": "Nanum Gothic Coding", "구글": "Nanum+Gothic+Coding:wght@400;700", "쓰임": "보조", "느낌": "고정폭. 터미널·영수증", "출처": "fonts.google.com" },
+    { "이름": "나눔펜", "family": "Nanum Pen Script", "구글": "Nanum+Pen+Script", "쓰임": "보조", "느낌": "손글씨 메모", "출처": "fonts.google.com" },
+    { "이름": "개구", "family": "Gaegu", "구글": "Gaegu:wght@400;700", "쓰임": "보조 제목", "느낌": "낙서 같은 손글씨", "출처": "fonts.google.com" }
+  ]
+}

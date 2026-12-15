@@ -1,8 +1,8 @@
 #!/usr/bin/env node
-// 이미지검사.mjs — 네이버에 올리기 전에 이미지를 센다.
+// 카드점검.mjs — 네이버에 올리기 전에 이미지를 센다.
 //
-//   사용:  node scripts/이미지검사.mjs 이미지/
-//          node scripts/이미지검사.mjs 이미지/05.png
+//   사용:  node scripts/카드점검.mjs 이미지/
+//          node scripts/카드점검.mjs 이미지/05.png
 //
 //   보는 것
 //     ① 크기가 936 × 1170 인가            — 하나라도 다르면 본문에서 들쭉날쭉해진다
@@ -52,7 +52,7 @@ function 크기읽기(파일) {
 // ── 실행 ─────────────────────────────────────────────────
 const 입력 = process.argv[2];
 if (!입력) {
-  console.error('사용: node scripts/이미지검사.mjs 이미지/');
+  console.error('사용: node scripts/카드점검.mjs 이미지/');
   process.exit(1);
 }
 if (!fs.existsSync(입력)) {
@@ -69,11 +69,11 @@ const 대상 = fs.statSync(입력).isDirectory()
   : [path.basename(입력)];
 
 if (대상.length === 0) {
-  console.log(`${입력} 안에 .png 가 없습니다. 먼저 카드캡처를 돌리세요.`);
+  console.log(`${입력} 안에 .png 가 없습니다. 먼저 카드찍기를 돌리세요.`);
   process.exit(0);
 }
 
-console.log(`\n🖼  이미지검사 — ${폴더}\n`);
+console.log(`\n🖼  카드점검 — ${폴더}\n`);
 console.log(칸('파일', 30) + 칸('크기', 16) + 'JPG');
 console.log('─'.repeat(62));
 

@@ -1,10 +1,10 @@
 #!/usr/bin/env node
-// 말투뽑기.mjs — 내가 쓴 글을 재서 말투를 숫자로 만든다.
+// 말투재기.mjs — 내가 쓴 글을 재서 말투를 숫자로 만든다.
 //
-//   사용:  node scripts/말투뽑기.mjs
+//   사용:  node scripts/말투재기.mjs
 //
-//   읽는 곳:  말투표본/*.md   (0_ 로 시작하는 안내 파일은 뺀다)
-//   쓰는 곳:  기준문서/말투.md 의 「0. 측정값」 칸
+//   읽는 곳:  내글표본/*.md   (0_ 로 시작하는 안내 파일은 뺀다)
+//   쓰는 곳:  규칙/말투수치.md 의 「0. 측정값」 칸
 //
 //   왜 재는가:
 //     「친근하게 써줘」 는 아무것도 안 바꾼다. 다음 글에서 또 길어진다.
@@ -16,17 +16,17 @@
 import fs from 'node:fs';
 import path from 'node:path';
 
-const 표본폴더 = ['말투표본', '../말투표본'].find((p) => fs.existsSync(p));
-const 말투파일 = ['기준문서/말투.md', '../기준문서/말투.md'].find((p) => fs.existsSync(p));
+const 표본폴더 = ['내글표본', '../내글표본'].find((p) => fs.existsSync(p));
+const 말투파일 = ['규칙/말투수치.md', '../규칙/말투수치.md'].find((p) => fs.existsSync(p));
 
-if (!표본폴더) { console.error('✗ 말투표본/ 폴더가 없습니다.'); process.exit(1); }
+if (!표본폴더) { console.error('✗ 내글표본/ 폴더가 없습니다.'); process.exit(1); }
 
 const 파일들 = fs.readdirSync(표본폴더)
   .filter((f) => f.endsWith('.md') && !f.startsWith('0_'))
   .sort();
 
 if (파일들.length === 0) {
-  console.error('✗ 말투표본/ 이 비어 있습니다.\n');
+  console.error('✗ 내글표본/ 이 비어 있습니다.\n');
   console.error('  글 세 편만 넣어주세요. 블로그 글도 되고, 길게 쓴 카톡이나 후기도 됩니다.');
   console.error('  쓰신 게 없으면 읽기 편했던 남의 글을 참고_1.md 로 넣으세요.');
   process.exit(1);
@@ -148,7 +148,7 @@ if (남의글수 && 내글수 === 0)
 
 // ── 말투.md 에 쓰기 ──────────────────────────────────────
 if (!말투파일) {
-  console.log('\n⚠ 기준문서/말투.md 가 없어 화면에만 띄웠습니다.');
+  console.log('\n⚠ 규칙/말투수치.md 가 없어 화면에만 띄웠습니다.');
   process.exit(0);
 }
 
@@ -157,7 +157,7 @@ const 새블록 = `<!-- 측정값-시작 -->
 ## 0. 측정값
 
 > ${오늘} 측정 · 표본 ${파일들.length}편 (내 글 ${내글수} · 참고 글 ${남의글수}) · 문장 ${문장길이.length}개
-> ⛔ 손으로 고치지 마세요. \`node scripts/말투뽑기.mjs\` 가 다시 씁니다.
+> ⛔ 손으로 고치지 마세요. \`node scripts/말투재기.mjs\` 가 다시 씁니다.
 
 | 재는 것 | 값 | 글 쓸 때 |
 |---|---|---|
