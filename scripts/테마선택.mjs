@@ -122,7 +122,7 @@ if (인자[0] === '--내색') {
     return '#' + [m(r), m(g), m(b)].map((v) => v.toString(16).padStart(2, '0')).join('').toUpperCase();
   };
   const css = `/* 테마이름: 내색 */
-/* 어울리는 곳: 내가 정한 색. CLAUDE.md 6번과 같게 둔다 */
+/* 어울리는 곳: 내가 정한 색. CLAUDE.md 「마무리와 색」과 같게 둔다 */
 :root{
   --바탕:#FFFFFF; --글자:${바탕색}; --강조:${강조색};
   --연한:${섞기(바탕색, 0.93)}; --흐린:${섞기(바탕색, 0.55)};
@@ -153,7 +153,7 @@ if (인자[0] && !인자[0].startsWith('--')) {
   if (Object.keys(고른글꼴).length) console.log(`   글꼴: ${Object.entries(고른글꼴).map(([k, v]) => `${k} ${v}`).join(' · ')}`);
   console.log('\n⚠️ 이미 찍어둔 PNG 는 안 바뀝니다. 카드를 다시 찍으세요.');
   console.log('   node scripts/카드찍기.mjs 이미지/');
-  console.log('\n⭐ CLAUDE.md 6번의 색도 같이 맞춰두면 글 쓸 때 헷갈리지 않습니다.');
+  console.log('\n⭐ CLAUDE.md 「마무리와 색」의 색도 같이 맞춰두면 글 쓸 때 헷갈리지 않습니다.');
   process.exit(0);
 }
 
